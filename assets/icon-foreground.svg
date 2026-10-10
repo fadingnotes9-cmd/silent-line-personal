@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <!-- Calculator body -->
+  <rect x="26" y="18" width="56" height="72" rx="8" ry="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- Display screen -->
+  <rect x="32" y="24" width="44" height="14" rx="2" ry="2" fill="#1e293b"/>
+  <!-- Display digits hint -->
+  <rect x="34" y="27" width="3" height="8" fill="#64748b" opacity="0.4"/>
+  <rect x="40" y="27" width="3" height="8" fill="#64748b" opacity="0.4"/>
+  <rect x="46" y="27" width="3" height="8" fill="#64748b" opacity="0.4"/>
+  <rect x="52" y="27" width="3" height="8" fill="#64748b" opacity="0.4"/>
+  <rect x="58" y="27" width="3" height="8" fill="#64748b" opacity="0.4"/>
+  <rect x="64" y="27" width="3" height="8" fill="#64748b" opacity="0.4"/>
+  <rect x="70" y="27" width="3" height="8" fill="#64748b" opacity="0.4"/>
+  <!-- Buttons row 1 -->
+  <circle cx="38" cy="48" r="3.5" fill="#2563eb"/>
+  <circle cx="54" cy="48" r="3.5" fill="#2563eb"/>
+  <circle cx="70" cy="48" r="3.5" fill="#2563eb"/>
+  <!-- Buttons row 2 -->
+  <circle cx="38" cy="60" r="3.5" fill="#2563eb"/>
+  <circle cx="54" cy="60" r="3.5" fill="#2563eb"/>
+  <circle cx="70" cy="60" r="3.5" fill="#2563eb"/>
+  <!-- Buttons row 3 -->
+  <circle cx="38" cy="72" r="3.5" fill="#2563eb"/>
+  <circle cx="54" cy="72" r="3.5" fill="#2563eb"/>
+  <circle cx="70" cy="72" r="3.5" fill="#f59e0b"/>
+  <!-- Buttons row 4 -->
+  <circle cx="38" cy="84" r="3.5" fill="#2563eb"/>
+  <circle cx="54" cy="84" r="3.5" fill="#2563eb"/>
+  <circle cx="70" cy="84" r="3.5" fill="#16a34a"/>
+</svg>
