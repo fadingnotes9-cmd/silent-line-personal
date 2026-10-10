@@ -18,7 +18,8 @@
 - ⏳ Fase 7: Play Store Prep
 - ⏳ Fase 8: Marketing
 
-**Progress:** 6/8 fase + Fase 7a SELESAI (siap jual sideload)
+**Progress:** 6/8 fase + Fase 7a + Polish 1.1 (75%+)
+**Model Bisnis:** Jual via Shopee (Fase 7b Play Store di-skip)
 
 ---
 

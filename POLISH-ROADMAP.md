@@ -56,7 +56,7 @@
 - **Effort:** ~1 jam
 - **Impact:** User tidak panik saat error
 
-### 1.6 Icon & Splash Kalkulator ⭐⭐⭐
+### 1.6 Icon & Splash Kalkulator ⭐⭐⭐ [PRIORITAS SHOPEE]
 - [ ] Ganti icon app jadi kalkulator asli (bukan "SL")
 - [ ] Splash screen dengan logo kalkulator
 - [ ] Konsisten dengan nama app "Kalkulator"

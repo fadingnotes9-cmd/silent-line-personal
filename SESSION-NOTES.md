@@ -242,3 +242,21 @@
 - Pakai key `sl_rooms`
 - Limit saat ini 10 room (`slice(-10)`) — Fase 4.4 perlu ubah jadi 3
 - Jadi Fase 4.2 (simpan room ke localStorage) sudah PARTIAL
+
+---
+
+## Sesi 8 — 2026-10-10
+
+**Keputusan Strategis:**
+- Fase 7b (Play Store upload) DI-SKIP
+- Model bisnis: jual APK via Shopee
+- Alasan: tidak ada modal $25, Shopee gratis + kontrol penuh
+
+**Rencana Berikutnya:**
+- Icon & splash kalkulator (Polish 1.6) — disguise + Play Protect trust
+- Materi jual (listing Shopee + panduan install)
+- Tutorial onboarding untuk user baru
+
+**Catatan:**
+- Repo sempat ter-Private, sudah dikembalikan Public
+- Admin panel: https://fadingnotes9-cmd.github.io/silent-line-personal/admin.html
