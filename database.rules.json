@@ -1,1 +1,304 @@
-{"rules":{"blocked":{"$uid":{"$peerUid":{".write":"auth != null && auth.uid === $uid"},".read":"auth != null && auth.uid === $uid"}},"contacts":{"$uid":{"$peerUid":{".validate":"newData.hasChildren(['pin'])",".write":"auth != null && (auth.uid === $uid || auth.uid === $peerUid) && root.child('users').child(auth.uid).child('licenseKey').exists() && (!newData.exists() || newData.child('pin').val() === root.child('users').child($peerUid).child('pin').val())","name":{".validate":"newData.isString()"},"pin":{".validate":"newData.isString()"}},".read":"auth != null && auth.uid === $uid"}},"dm":{"$dmId":{".read":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true","members":{"$pin":{".validate":"newData.isBoolean()",".write":"auth != null && !data.exists() && newData.val() === true && root.child('users').child(auth.uid).child('licenseKey').exists() && (root.child('users').child(auth.uid).child('pin').val() === $pin || root.child('contacts').child(auth.uid).child(root.child('pins').child($pin).val()).exists())"}},"messages":{"$msgId":{".validate":"newData.hasChildren(['text', 'timestamp', 'deviceId', 'senderName'])",".write":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true && (newData.exists() || data.exists())","deviceId":{".validate":"newData.isString()"},"photoUrl":{".validate":"newData.isString()"},"senderName":{".validate":"newData.isString()"},"senderPin":{".validate":"newData.isString()"},"text":{".validate":"newData.isString()"},"timestamp":{".validate":"newData.isNumber()"},"type":{".validate":"newData.isString() && (newData.val() === 'text' || newData.val() === 'ping' || newData.val() === 'image')"}}},"meta":{".write":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true","lastActivityAt":{".validate":"newData.isNumber()"}},"presence":{"$deviceId":{".write":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true"}},"readReceipts":{"$deviceId":{".write":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true","lastRead":{".validate":"newData.isNumber()"}}},"typing":{"$deviceId":{".write":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true"}}}},"invites":{"$toUid":{"$fromUid":{".read":"auth != null && (auth.uid === $toUid || auth.uid === $fromUid)",".validate":"newData.hasChildren(['fromPin', 'status', 'ts'])",".write":"auth != null && ((auth.uid === $fromUid && !data.exists() && newData.exists()) || (auth.uid === $toUid && !newData.exists()) || (auth.uid === $fromUid && !newData.exists()))","fromName":{".validate":"newData.isString()"},"fromPin":{".validate":"newData.isString()"},"status":{".validate":"newData.isString() && (newData.val() === 'pending' || newData.val() === 'accepted' || newData.val() === 'rejected' || newData.val() === 'blocked')",".write":"auth != null && auth.uid === $toUid && newData.isString() && (newData.val() === 'accepted' || newData.val() === 'rejected' || newData.val() === 'blocked' || newData.val() === 'pending')"},"ts":{".validate":"newData.isNumber()"}},".read":"auth != null && auth.uid === $toUid"}},"licenses":{"$key":{"$other":{".write":"auth != null && auth.token.email === 'fadingnotes9@gmail.com'"},".read":"auth != null",".write":"auth != null && auth.token.email === 'fadingnotes9@gmail.com'","boundAt":{".validate":"newData.isNumber()",".write":"auth != null && !data.exists()"},"boundDeviceId":{".validate":"newData.isString()",".write":"auth != null && !data.exists() && newData.isString()"},"boundUid":{".validate":"newData.isString()",".write":"auth != null && !data.exists() && newData.val() === auth.uid"},"deviceId":{".validate":"newData.isString()",".write":"auth != null && !data.exists() && newData.isString() && !root.child('licenses').child($key).child('boundDeviceId').exists()"},"permanent":{".validate":"newData.isBoolean()",".write":"auth != null && newData.val() === true"},"pin":{".validate":"newData.isString() && newData.val().matches(/^SL-[A-Z0-9]{8}$/)",".write":"auth != null && !data.exists() && newData.isString()"},"status":{".validate":"newData.isString() && (newData.val() === 'active' || newData.val() === 'suspended')",".write":"auth != null && auth.token.email === 'fadingnotes9@gmail.com'"}},".read":"auth != null && auth.token.email === 'fadingnotes9@gmail.com'"},"pins":{"$pin":{".read":"auth != null",".validate":"newData.isString() && $pin.matches(/^SL-[A-Z0-9]{8}$/)",".write":"auth != null && !data.exists() && newData.isString() && newData.val() === auth.uid"}},"rooms":{"$code":{".read":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && (root.child('rooms').child($code).child('members').child(auth.uid).val() === true || root.child('rooms').child($code).child('meta').child('licenseKey').val() === root.child('users').child(auth.uid).child('licenseKey').val())","devices":{"$deviceId":{".validate":"newData.hasChildren(['name'])",".write":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists()","blocked":{".validate":"newData.isBoolean()"},"lastSeen":{".validate":"newData.isNumber()"},"name":{".validate":"newData.isString()"}},".read":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists()"},"members":{"$memberUid":{".validate":"newData.isBoolean()",".write":"auth != null && auth.uid === $memberUid && root.child('users').child(auth.uid).child('licenseKey').exists()"}},"messages":{"$msgId":{".validate":"newData.hasChildren(['text', 'timestamp', 'deviceId', 'senderName'])",".write":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('rooms').child($code).child('meta').exists() && (newData.exists() || data.exists())","deviceId":{".validate":"newData.isString()"},"photoUrl":{".validate":"newData.isString()"},"senderName":{".validate":"newData.isString()"},"senderPin":{".validate":"newData.isString()"},"text":{".validate":"newData.isString()"},"timestamp":{".validate":"newData.isNumber()"},"type":{".validate":"newData.isString() && (newData.val() === 'text' || newData.val() === 'ping' || newData.val() === 'image')"}}},"meta":{".read":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists()",".write":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && (!data.exists() || data.child('licenseKey').val() === root.child('users').child(auth.uid).child('licenseKey').val())","lastActivityAt":{".validate":"newData.isNumber()",".write":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists()"},"licenseKey":{".validate":"newData.isString()"}},"presence":{"$deviceId":{".write":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('rooms').child($code).child('meta').exists()"}},"readReceipts":{"$deviceId":{".write":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('rooms').child($code).child('meta').exists()","lastRead":{".validate":"newData.isNumber()"}}},"typing":{"$deviceId":{".write":"auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('rooms').child($code).child('meta').exists()"}}}},"users":{"$uid":{".read":"auth != null && auth.uid === $uid","deviceId":{".validate":"newData.isString()",".write":"auth != null && auth.uid === $uid && !data.exists()"},"lastSeen":{".validate":"newData.isNumber()",".write":"auth != null && auth.uid === $uid"},"licenseKey":{".validate":"newData.isString()",".write":"auth != null && auth.uid === $uid && !data.exists()"},"nama":{".validate":"newData.isString()",".write":"auth != null && auth.uid === $uid"},"name":{".validate":"newData.isString()",".write":"auth != null && auth.uid === $uid"},"pin":{".validate":"newData.isString() && newData.val().matches(/^SL-[A-Z0-9]{8}$/)",".write":"auth != null && auth.uid === $uid && !data.exists()"},"privacy":{"$other":{".validate":"false"},".write":"auth != null && auth.uid === $uid","ping":{".validate":"newData.isBoolean()"},"showLastSeen":{".validate":"newData.isBoolean()"},"showRead":{".validate":"newData.isBoolean()"}},"privasi":{"$other":{".validate":"false"},".write":"auth != null && auth.uid === $uid","showLastSeen":{".validate":"newData.isBoolean()"},"showRead":{".validate":"newData.isBoolean()"}},"status":{".validate":"newData.isString()",".write":"auth != null && auth.uid === $uid"}}}}}
+{
+  "rules": {
+    "blocked": {
+      "$uid": {
+        "$peerUid": {
+          ".write": "auth != null && auth.uid === $uid"
+        },
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "contacts": {
+      "$uid": {
+        "$peerUid": {
+          ".validate": "newData.hasChildren(['pin'])",
+          ".write": "auth != null && (auth.uid === $uid || auth.uid === $peerUid) && root.child('users').child(auth.uid).child('licenseKey').exists() && (!newData.exists() || newData.child('pin').val() === root.child('users').child($peerUid).child('pin').val())",
+          "name": {
+            ".validate": "newData.isString()"
+          },
+          "pin": {
+            ".validate": "newData.isString()"
+          }
+        },
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "dm": {
+      "$dmId": {
+        ".read": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true",
+        "members": {
+          "$pin": {
+            ".validate": "newData.isBoolean()",
+            ".write": "auth != null && !data.exists() && newData.val() === true && root.child('users').child(auth.uid).child('licenseKey').exists() && (root.child('users').child(auth.uid).child('pin').val() === $pin || root.child('contacts').child(auth.uid).child(root.child('pins').child($pin).val()).exists())"
+          }
+        },
+        "messages": {
+          "$msgId": {
+            ".validate": "newData.hasChildren(['text', 'timestamp', 'deviceId', 'senderName'])",
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true && (newData.exists() || data.exists())",
+            "deviceId": {
+              ".validate": "newData.isString()"
+            },
+            "photoUrl": {
+              ".validate": "newData.isString()"
+            },
+            "senderName": {
+              ".validate": "newData.isString()"
+            },
+            "senderPin": {
+              ".validate": "newData.isString()"
+            },
+            "text": {
+              ".validate": "newData.isString()"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber()"
+            },
+            "type": {
+              ".validate": "newData.isString() && (newData.val() === 'text' || newData.val() === 'ping' || newData.val() === 'image')"
+            }
+          }
+        },
+        "meta": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true",
+          "lastActivityAt": {
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "presence": {
+          "$deviceId": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true"
+          }
+        },
+        "readReceipts": {
+          "$deviceId": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true",
+            "lastRead": {
+              ".validate": "newData.isNumber()"
+            }
+          }
+        },
+        "typing": {
+          "$deviceId": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true"
+          }
+        }
+      }
+    },
+    "invites": {
+      "$toUid": {
+        "$fromUid": {
+          ".read": "auth != null && (auth.uid === $toUid || auth.uid === $fromUid)",
+          ".validate": "newData.hasChildren(['fromPin', 'status', 'ts'])",
+          ".write": "auth != null && ((auth.uid === $fromUid && !data.exists() && newData.exists()) || (auth.uid === $toUid && !newData.exists()) || (auth.uid === $fromUid && !newData.exists()))",
+          "fromName": {
+            ".validate": "newData.isString()"
+          },
+          "fromPin": {
+            ".validate": "newData.isString()"
+          },
+          "status": {
+            ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'accepted' || newData.val() === 'rejected' || newData.val() === 'blocked')",
+            ".write": "auth != null && auth.uid === $toUid && newData.isString() && (newData.val() === 'accepted' || newData.val() === 'rejected' || newData.val() === 'blocked' || newData.val() === 'pending')"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          }
+        },
+        ".read": "auth != null && auth.uid === $toUid"
+      }
+    },
+    "licenses": {
+      "$key": {
+        "$other": {
+          ".write": "auth != null && auth.token.email === 'fadingnotes9@gmail.com'"
+        },
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.email === 'fadingnotes9@gmail.com'",
+        "boundAt": {
+          ".validate": "newData.isNumber()",
+          ".write": "auth != null && !data.exists()"
+        },
+        "boundDeviceId": {
+          ".validate": "newData.isString()",
+          ".write": "auth != null && !data.exists() && newData.isString()"
+        },
+        "boundUid": {
+          ".validate": "newData.isString()",
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        },
+        "deviceId": {
+          ".validate": "newData.isString()",
+          ".write": "auth != null && !data.exists() && newData.isString() && !root.child('licenses').child($key).child('boundDeviceId').exists()"
+        },
+        "permanent": {
+          ".validate": "newData.isBoolean()",
+          ".write": "auth != null && newData.val() === true"
+        },
+        "pin": {
+          ".validate": "newData.isString() && newData.val().matches(/^SL-[A-Z0-9]{8}$/)",
+          ".write": "auth != null && !data.exists() && newData.isString()"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'active' || newData.val() === 'suspended')",
+          ".write": "auth != null && auth.token.email === 'fadingnotes9@gmail.com'"
+        }
+      },
+      ".read": "auth != null && auth.token.email === 'fadingnotes9@gmail.com'"
+    },
+    "pins": {
+      "$pin": {
+        ".read": "auth != null",
+        ".validate": "newData.isString() && $pin.matches(/^SL-[A-Z0-9]{8}$/)",
+        ".write": "auth != null && !data.exists() && newData.isString() && newData.val() === auth.uid"
+      }
+    },
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && (root.child('rooms').child($code).child('members').child(auth.uid).val() === true || root.child('rooms').child($code).child('meta').child('licenseKey').val() === root.child('users').child(auth.uid).child('licenseKey').val())",
+        "devices": {
+          "$deviceId": {
+            ".validate": "newData.hasChildren(['name'])",
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists()",
+            "blocked": {
+              ".validate": "newData.isBoolean()"
+            },
+            "lastSeen": {
+              ".validate": "newData.isNumber()"
+            },
+            "name": {
+              ".validate": "newData.isString()"
+            }
+          },
+          ".read": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists()"
+        },
+        "members": {
+          "$memberUid": {
+            ".validate": "newData.isBoolean()",
+            ".write": "auth != null && auth.uid === $memberUid && root.child('users').child(auth.uid).child('licenseKey').exists()"
+          }
+        },
+        "messages": {
+          "$msgId": {
+            ".validate": "newData.hasChildren(['text', 'timestamp', 'deviceId', 'senderName'])",
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('rooms').child($code).child('meta').exists() && (newData.exists() || data.exists())",
+            "deviceId": {
+              ".validate": "newData.isString()"
+            },
+            "photoUrl": {
+              ".validate": "newData.isString()"
+            },
+            "senderName": {
+              ".validate": "newData.isString()"
+            },
+            "senderPin": {
+              ".validate": "newData.isString()"
+            },
+            "text": {
+              ".validate": "newData.isString()"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber()"
+            },
+            "type": {
+              ".validate": "newData.isString() && (newData.val() === 'text' || newData.val() === 'ping' || newData.val() === 'image')"
+            }
+          }
+        },
+        "meta": {
+          ".read": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists()",
+          ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && (!data.exists() || data.child('licenseKey').val() === root.child('users').child(auth.uid).child('licenseKey').val())",
+          "lastActivityAt": {
+            ".validate": "newData.isNumber()",
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists()"
+          },
+          "licenseKey": {
+            ".validate": "newData.isString()"
+          }
+        },
+        "presence": {
+          "$deviceId": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('rooms').child($code).child('meta').exists()"
+          }
+        },
+        "readReceipts": {
+          "$deviceId": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('rooms').child($code).child('meta').exists()",
+            "lastRead": {
+              ".validate": "newData.isNumber()"
+            }
+          }
+        },
+        "typing": {
+          "$deviceId": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('rooms').child($code).child('meta').exists()"
+          }
+        }
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "deviceId": {
+          ".validate": "newData.isString()",
+          ".write": "auth != null && auth.uid === $uid && !data.exists()"
+        },
+        "lastSeen": {
+          ".validate": "newData.isNumber()",
+          ".write": "auth != null && auth.uid === $uid"
+        },
+        "licenseKey": {
+          ".validate": "newData.isString()",
+          ".write": "auth != null && auth.uid === $uid && !data.exists()"
+        },
+        "nama": {
+          ".validate": "newData.isString()",
+          ".write": "auth != null && auth.uid === $uid"
+        },
+        "name": {
+          ".validate": "newData.isString()",
+          ".write": "auth != null && auth.uid === $uid"
+        },
+        "pin": {
+          ".validate": "newData.isString() && newData.val().matches(/^SL-[A-Z0-9]{8}$/)",
+          ".write": "auth != null && auth.uid === $uid && !data.exists()"
+        },
+        "privacy": {
+          "$other": {
+            ".validate": "false"
+          },
+          ".write": "auth != null && auth.uid === $uid",
+          "ping": {
+            ".validate": "newData.isBoolean()"
+          },
+          "showLastSeen": {
+            ".validate": "newData.isBoolean()"
+          },
+          "showRead": {
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "privasi": {
+          "$other": {
+            ".validate": "false"
+          },
+          ".write": "auth != null && auth.uid === $uid",
+          "showLastSeen": {
+            ".validate": "newData.isBoolean()"
+          },
+          "showRead": {
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "pubkey": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $uid"
+        },
+        "status": {
+          ".validate": "newData.isString()",
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    }
+  }
+}

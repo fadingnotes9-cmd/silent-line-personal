@@ -1141,6 +1141,22 @@ async function e2ePublishPubKey() {
   } catch (e) { console.warn('e2e: gagal menerbitkan kunci publik', e); }
 }
 
+// v5.4: pembacaan sekali yang TIDAK BISA menggantung. onValue onlyOnce tanpa
+// callback error tidak pernah selesai bila rules menolak bacaan (kasus pubkey
+// lawan di rules lama) -> rantai kirim pesan ikut menggantung diam-diam.
+// snapOnce selalu selesai: snapshot asli, atau snapshot kosong (val()=null)
+// saat ditolak/timeout 4000 ms. Perilaku sukses tidak berubah.
+function snapOnce(dbRef, ms) {
+  return new Promise(resolve => {
+    let done = false, unsub = null;
+    const empty = { val: () => null, exists: () => false, key: (dbRef && dbRef.key) || null, forEach: () => false };
+    const finish = v => { if (done) return; done = true; clearTimeout(timer); if (v === empty && unsub) { try { unsub(); } catch {} } resolve(v); };
+    const timer = setTimeout(() => finish(empty), ms || 4000);
+    try { unsub = onValue(dbRef, snap => finish(snap), () => finish(empty), { onlyOnce: true }); }
+    catch (e) { finish(empty); }
+  });
+}
+
 async function e2eFetchPeerPubJwk(peerPin) {
   if (e2ePubCache.has(peerPin)) return e2ePubCache.get(peerPin);
   const p = (async () => {
@@ -1148,9 +1164,9 @@ async function e2eFetchPeerPubJwk(peerPin) {
       let uid = null;
       if (state.peer && state.peer.pin === peerPin && state.peer.uid) uid = state.peer.uid;
       if (!uid) for (const [u, c] of Object.entries(state.contacts || {})) { if (c && c.pin === peerPin) { uid = u; break; } }
-      if (!uid) { const s = await new Promise(r => onValue(ref(db, `pins/${peerPin}`), r, { onlyOnce: true })); uid = s.val(); }
+      if (!uid) { const s = await snapOnce(ref(db, `pins/${peerPin}`)); uid = s.val(); }
       if (!uid) return null;
-      const s = await new Promise(r => onValue(ref(db, `users/${uid}/pubkey`), r, { onlyOnce: true }));
+      const s = await snapOnce(ref(db, `users/${uid}/pubkey`));
       const v = s.val();
       return (v && v.jwk && v.jwk.x && v.jwk.y) ? v.jwk : null;
     } catch (e) { console.warn('e2e: gagal mengambil kunci publik kontak', e); return null; }
@@ -1226,7 +1242,7 @@ async function activateLicense() {
   helper.textContent = 'Menghubungkan ke server...';
   if (!(await ensureAuth())) { helper.className = 'helper err'; helper.textContent = '✗ Gagal terhubung ke server. Periksa koneksi internet, lalu coba lagi.'; return; }
   helper.textContent = 'Memverifikasi lisensi (satu kali)...';
-  const licSnap = await new Promise(r => onValue(ref(db, `licenses/${lic}`), r, { onlyOnce: true }));
+  const licSnap = await snapOnce(ref(db, `licenses/${lic}`));
   const licData = licSnap.val();
   if (!licData) { helper.className = 'helper err'; helper.textContent = '✗ Lisensi tidak ditemukan'; return; }
   if (licData.status === 'suspended') { helper.className = 'helper err'; helper.textContent = '🚫 Lisensi ditangguhkan. Hubungi vendor.'; return; }
@@ -1238,7 +1254,7 @@ async function activateLicense() {
   if (!bound) { try { await update(ref(db, `licenses/${lic}`), { boundDeviceId: state.info.deviceId, boundAt: serverTimestamp(), permanent: true, pin }); } catch (e) { console.warn('ikat device gagal', e); } }
   // Klaim PIN -> uid (tulis bila belum ada; PIN diturunkan dari lisensi sehingga stabil saat pindah HP)
   try {
-    const pinSnap = await new Promise(r => onValue(ref(db, `pins/${pin}`), r, { onlyOnce: true }));
+    const pinSnap = await snapOnce(ref(db, `pins/${pin}`));
     if (!pinSnap.exists()) await set(ref(db, `pins/${pin}`), authUser.uid);
     await update(ref(db, `users/${authUser.uid}`), { pin, licenseKey: lic, deviceId: state.info.deviceId, name, status: myProfile().status, privacy: myProfile().privacy, lastSeen: serverTimestamp() });
   } catch (e) { console.warn('klaim PIN gagal (dicoba lagi di latar):', e); }
@@ -1263,7 +1279,7 @@ function silentRecheck(act) {
   ensureAuth().then(async ok => {
     if (!ok || !act) return;
     try {
-      const snap = await new Promise(r => onValue(ref(db, `licenses/${act.licenseKey}`), r, { onlyOnce: true }));
+      const snap = await snapOnce(ref(db, `licenses/${act.licenseKey}`));
       const d = snap.val();
       if (d && d.status === 'suspended') {
         localStorage.removeItem('sl3_activation');
@@ -1427,7 +1443,7 @@ async function sendInvite() {
   if (!/^SL-[A-Z0-9]{8}$/.test(pin)) { helper.className = 'helper err'; helper.textContent = '✗ Format PIN harus SL-XXXXXXXX (8 karakter)'; return; }
   if (pin === state.pin) { helper.className = 'helper err'; helper.textContent = 'Itu PIN Anda sendiri'; return; }
   if (!(await ensureAuth())) { helper.className = 'helper err'; helper.textContent = '✗ Gagal terhubung ke server'; return; }
-  const snap = await new Promise(r => onValue(ref(db, `pins/${pin}`), r, { onlyOnce: true }));
+  const snap = await snapOnce(ref(db, `pins/${pin}`));
   const toUid = snap.val();
   if (!toUid) { helper.className = 'helper err'; helper.textContent = '✗ PIN tidak ditemukan'; return; }
   if (state.contacts[toUid]) { helper.className = 'helper'; helper.textContent = 'Sudah jadi kontak Anda'; return; }
@@ -1637,7 +1653,7 @@ async function createGroup() {
   for (let i = 0; i < 3; i++) {
     const code = await deriveGroupCode(act.licenseKey, i);
     if (owned.includes(code)) continue;
-    const snap = await new Promise(r => onValue(ref(db, `rooms/${code}/meta`), r, { onlyOnce: true }));
+    const snap = await snapOnce(ref(db, `rooms/${code}/meta`));
     if (snap.exists()) {
       if (snap.val().licenseKey === act.licenseKey) { owned.push(code); localStorage.setItem('sl3_groups', JSON.stringify(owned)); }
       continue;
@@ -1683,7 +1699,7 @@ async function joinGroup() {
   helper.textContent = 'Menghubungkan ke server...';
   if (!(await ensureAuth())) { helper.className = 'helper err'; helper.textContent = '✗ Gagal terhubung ke server. Periksa koneksi internet Anda, lalu coba lagi.'; return; }
   helper.textContent = 'Mencari grup...';
-  const metaSnap = await new Promise(r => onValue(ref(db, `rooms/${room}/meta`), r, { onlyOnce: true }));
+  const metaSnap = await snapOnce(ref(db, `rooms/${room}/meta`));
   const meta = metaSnap.val();
   if (!meta) { helper.className = 'helper err'; helper.textContent = '✗ Grup tidak ditemukan'; return; }
   if (meta.locked) { helper.className = 'helper err'; helper.textContent = '🔒 Grup sedang dikunci'; return; }
@@ -1691,7 +1707,7 @@ async function joinGroup() {
   state.room = room; state.convKind = 'room';
   state.isCreator = meta.creatorDeviceId === state.info.deviceId;
   state.meta = meta;
-  const devSnap = await new Promise(r => onValue(ref(db, `rooms/${room}/devices/${state.info.deviceId}`), r, { onlyOnce: true }));
+  const devSnap = await snapOnce(ref(db, `rooms/${room}/devices/${state.info.deviceId}`));
   const existing = devSnap.val();
   if (existing) {
     if (existing.blocked) { helper.className = 'helper err'; helper.textContent = '🚫 Device Anda diblokir dari grup ini'; return; }
@@ -1699,7 +1715,7 @@ async function joinGroup() {
     toast('✅ Selamat datang kembali', 'success');
     enterChat(); return;
   }
-  const devsSnap = await new Promise(r => onValue(ref(db, `rooms/${room}/devices`), r, { onlyOnce: true }));
+  const devsSnap = await snapOnce(ref(db, `rooms/${room}/devices`));
   const devices = devsSnap.val() || {};
   const count = Object.keys(devices).length;
   const max = meta.maxDevices || 20;
@@ -1994,7 +2010,7 @@ function setupReadReceipt() {
 async function purgeOld() {
   const cutoff = now() - 24*60*60*1000;
   const r = ref(db, `${cp()}/messages`);
-  const snap = await new Promise(res => onValue(r, res, { onlyOnce: true }));
+  const snap = await snapOnce(r);
   if (!snap.exists()) return;
   const del = [];
   snap.forEach(c => { if ((c.val().timestamp || 0) < cutoff) del.push(c.ref); });
@@ -2032,7 +2048,7 @@ $('sheet-info').onclick = () => {
   closeSheet();
   setTimeout(async () => {
     if (state.convKind === 'dm') { alert('Percakapan 1-lawan-1 dengan ' + (state.peer?.name || 'kontak') + '\nPIN: ' + (state.peer?.pin || '-') + '\nEnkripsi: teks DM terenkripsi E2E (enc1) bila kontak sudah menerbitkan kunci; foto belum terenkripsi'); return; }
-    const snap = await new Promise(r => onValue(ref(db, `${cp()}/devices`), r, { onlyOnce: true }));
+    const snap = await snapOnce(ref(db, `${cp()}/devices`));
     const data = snap.val() || {};
     const devices = Object.entries(data);
     let msg = `INFO ROOM ${state.room}\n${'='.repeat(28)}\n\n`;
