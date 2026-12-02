@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Silent Line 3.0 launcher icon (vector). Design: black rounded body,
+     2x2 calculator grid (+ x divide), orange bottom-right cell with =. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0B0B0D" android:strokeColor="#26262B" android:strokeWidth="1" android:pathData="M20,3h68a17,17 0 0 1 17,17v68a17,17 0 0 1 -17,17h-68a17,17 0 0 1 -17,-17v-68a17,17 0 0 1 17,-17z" />
+    <path android:fillColor="#2B2C30" android:pathData="M22,9h23.5a6.5,6.5 0 0 1 6.5,6.5v30.0a6.5,6.5 0 0 1 -6.5,6.5h-30.0a6.5,6.5 0 0 1 -6.5,-6.5v-23.5a13,13 0 0 1 13,-13z" />
+    <path android:fillColor="#2B2C30" android:pathData="M62.5,9h23.5a13,13 0 0 1 13,13v23.5a6.5,6.5 0 0 1 -6.5,6.5h-30.0a6.5,6.5 0 0 1 -6.5,-6.5v-30.0a6.5,6.5 0 0 1 6.5,-6.5z" />
+    <path android:fillColor="#2B2C30" android:pathData="M15.5,56h30.0a6.5,6.5 0 0 1 6.5,6.5v30.0a6.5,6.5 0 0 1 -6.5,6.5h-23.5a13,13 0 0 1 -13,-13v-23.5a6.5,6.5 0 0 1 6.5,-6.5z" />
+    <path android:fillColor="#FF8A00" android:pathData="M62.5,56h30.0a6.5,6.5 0 0 1 6.5,6.5v21.5a15,15 0 0 1 -15,15h-21.5a6.5,6.5 0 0 1 -6.5,-6.5v-30.0a6.5,6.5 0 0 1 6.5,-6.5z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="5.6" android:strokeLineCap="round" android:pathData="M20,30.5L41,30.5M30.5,20L30.5,41" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="5.6" android:strokeLineCap="round" android:pathData="M69.9,22.9L85.1,38.1M85.1,22.9L69.9,38.1" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="5.6" android:strokeLineCap="round" android:pathData="M20,77.5L41,77.5" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="5.6" android:strokeLineCap="round" android:pathData="M67,72.8L88,72.8M67,82.2L88,82.2" />
+    <path android:fillColor="#FFFFFF" android:pathData="M27.8,68.8a2.7,2.7 0 1,0 5.4,0a2.7,2.7 0 1,0 -5.4,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M27.8,86.2a2.7,2.7 0 1,0 5.4,0a2.7,2.7 0 1,0 -5.4,0" />
+</vector>
