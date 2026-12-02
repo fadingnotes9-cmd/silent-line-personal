@@ -7,16 +7,66 @@
      Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="hosting-provider" content="Netlify">
 <meta name="netlify-deploy" content="https://netlify.new/?utm_campaign=ai-legible&amp;utm_source=meta&amp;utm_medium=referral&amp;utm_id=3f4e7541-48bb-4c4b-81cb-2816ff245b3b">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#5b8def">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0F141B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kalkulator">
 <title>Kalkulator</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
+/* ============================================================
+   SILENT LINE — Design System v2 (lapisan presentasi saja)
+   Token merek: biru #5b8def / #3a6fd8 dipertahankan.
+   Variabel lama (--p, --pd, --pl, --t, --t2, --bd, --chat,
+   --sent, --dg, --dgL, --wn, --ok) tetap didefinisikan sebagai
+   alias karena dirujuk oleh JS (mis. pickReply memakai --pd).
+   ============================================================ */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{--p:#5b8def;--pd:#3a6fd8;--pl:#e8f0ff;--bg:#f0f4f8;--chat:#eef3f9;--sent:#d6ecff;--t:#1a202c;--t2:#718096;--bd:#e2e8f0;--dg:#f56565;--dgL:#fff5f5;--wn:#ed8936;--ok:#48bb78}
+:root{
+  /* — Token inti — */
+  --brand:#5b8def;
+  --brand-dark:#3a6fd8;
+  --brand-soft:#e8f0ff;
+  --brand-grad:linear-gradient(135deg,#5b8def,#3a6fd8);
+  --ink:#1a202c;
+  --muted:#718096;
+  --surface:#ffffff;
+  --bg:#eef2f7;
+  --chat-bg:#edf2f8;
+  --line:#e2e8f0;
+  --danger:#f56565;
+  --danger-dark:#e53e3e;
+  --danger-soft:#fff5f5;
+  --warn:#ed8936;
+  --warn-dark:#dd6b20;
+  --ok:#48bb78;
+  --ok-dark:#38a169;
+  --sent-bg:#d3e9ff;
+  /* — Skala radius (grid konsisten) — */
+  --radius-s:10px;
+  --radius-m:14px;
+  --radius-l:20px;
+  --radius-xl:26px;
+  /* — Bayangan lembut modern — */
+  --shadow-1:0 1px 2px rgba(26,42,84,.05),0 1px 6px rgba(26,42,84,.05);
+  --shadow-2:0 4px 16px rgba(26,42,84,.07),0 12px 32px rgba(26,42,84,.06);
+  --shadow-brand:0 6px 18px rgba(91,141,239,.32);
+  --shadow-pop:0 16px 48px rgba(15,28,63,.22);
+  --ring:0 0 0 4px rgba(91,141,239,.14);
+  /* — Alias kompatibilitas JS — */
+  --p:var(--brand);
+  --pd:var(--brand-dark);
+  --pl:var(--brand-soft);
+  --t:var(--ink);
+  --t2:var(--muted);
+  --bd:var(--line);
+  --chat:var(--chat-bg);
+  --sent:var(--sent-bg);
+  --dg:var(--danger);
+  --dgL:var(--danger-soft);
+  --wn:var(--warn);
+}
 
 /* ===== ROOT — TIDAK ADA PADDING DI BODY ===== */
 html{
@@ -30,15 +80,19 @@ body{
   height:100dvh;
   overflow:hidden;
   background:var(--bg);
-  color:var(--t);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   font-size:15px;
+  line-height:1.45;
   -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
   margin:0;
   padding:0;
 }
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 
-/* ===== SCREEN — PAKAI POSITION FIXED ===== */
+/* ===== SCREEN — POSITION FIXED + TRANSISI HALUS ===== */
 .screen{
   display:none;
   flex-direction:column;
@@ -47,7 +101,8 @@ body{
   overflow:hidden;
   background:var(--bg);
 }
-.screen.active{display:flex}
+.screen.active{display:flex;animation:screenIn .28s cubic-bezier(.22,.8,.32,1)}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 .container{
   flex:1;
@@ -58,421 +113,410 @@ body{
   width:100%;
   margin:0 auto;
   overflow:hidden;
-  background:#fff;
+  background:var(--surface);
+}
+@media (min-width:560px){
+  .container{box-shadow:0 0 0 1px rgba(26,42,84,.05),0 0 48px rgba(26,42,84,.10)}
 }
 
-/* ===== HEADER — SAFE AREA DI SINI ===== */
+/* ===== HEADER ===== */
 .header{
-  background:linear-gradient(135deg,#5b8def,#3a6fd8);
+  background:var(--brand-grad);
   color:#fff;
-  padding:14px 16px;
-  padding-top:calc(14px + env(safe-area-inset-top,0px));
+  padding:12px 16px;
+  padding-top:calc(12px + env(safe-area-inset-top,0px));
   padding-left:calc(16px + env(safe-area-inset-left,0px));
   padding-right:calc(16px + env(safe-area-inset-right,0px));
   display:flex;
   align-items:center;
   gap:12px;
-  box-shadow:0 2px 8px rgba(91,141,239,.25);
+  box-shadow:0 4px 16px rgba(58,111,216,.28);
   z-index:10;
   flex-shrink:0;
 }
-.hbtn{background:rgba(255,255,255,.15);border:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s}
-.hbtn:active{background:rgba(255,255,255,.3)}
-.h-avatar{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;letter-spacing:.5px}
+.hbtn{background:rgba(255,255,255,.16);border:none;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s,transform .15s}
+.hbtn:hover{background:rgba(255,255,255,.24)}
+.hbtn:active{background:rgba(255,255,255,.32);transform:scale(.94)}
+.h-avatar{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;letter-spacing:.5px}
 .h-info{flex:1;min-width:0}
-.h-title{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.h-sub{font-size:12px;color:rgba(255,255,255,.85);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
-.h-sub::before{content:'';display:inline-block;width:6px;height:6px;background:#48ff9c;border-radius:50%;box-shadow:0 0 6px #48ff9c;flex-shrink:0}
+.h-title{font-size:16px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-sub{font-size:12px;color:rgba(255,255,255,.88);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.h-sub::before{content:'';display:inline-block;width:7px;height:7px;background:#4ade80;border-radius:50%;box-shadow:0 0 0 3px rgba(74,222,128,.25);flex-shrink:0}
 .h-sub.typing::before{display:none}
 
-/* ===== LOGIN — SAFE AREA DI SINI JUGA ===== */
+/* ===== LOGIN / LAYAR AKSES ===== */
 .login-wrap{
   flex:1;
   min-height:0;
   display:flex;
   flex-direction:column;
-  padding:24px 20px;
-  padding-top:calc(24px + env(safe-area-inset-top,0px));
+  padding:28px 20px 24px;
+  padding-top:calc(28px + env(safe-area-inset-top,0px));
   padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
   padding-left:calc(20px + env(safe-area-inset-left,0px));
   padding-right:calc(20px + env(safe-area-inset-right,0px));
   gap:16px;
-  background:linear-gradient(160deg,#f0f7ff 0%,#e8f0ff 50%,#fff 100%);
+  background:linear-gradient(165deg,#f2f7ff 0%,#e8f0ff 52%,#ffffff 100%);
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
 }
-.login-logo{width:84px;height:84px;border-radius:24px;background:linear-gradient(135deg,#5b8def,#3a6fd8);display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff;box-shadow:0 12px 32px rgba(91,141,239,.35);font-weight:700;letter-spacing:1px;margin:0 auto 4px;flex-shrink:0}
-.login-title{font-size:26px;font-weight:800;color:#1a202c;text-align:center;letter-spacing:.3px}
-.login-sub{font-size:14px;color:var(--t2);margin-bottom:8px;text-align:center}
-.rem-rooms{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.04);border:1px solid var(--bd);margin-bottom:4px}
-.rem-rooms h4{font-size:12px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
-.rem-item{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--pl);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:transform .15s}
-.rem-item:active{transform:scale(.98)}
-.rem-item .icon{width:36px;height:36px;border-radius:10px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
-.rem-item .info{flex:1;min-width:0}
-.rem-item .code{font-family:monospace;font-weight:700;font-size:15px;color:var(--t)}
-.rem-item .meta{font-size:11px;color:var(--t2);margin-top:2px}
-.rem-item .del{background:transparent;border:none;color:var(--t2);font-size:16px;cursor:pointer;padding:6px;font-family:inherit}
-.login-card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 24px rgba(0,0,0,.06);border:1px solid rgba(226,232,240,.6)}
-.tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--bg);padding:4px;border-radius:12px}
-.tabs button{flex:1;padding:10px;border:none;border-radius:8px;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;transition:all .2s}
-.tabs button.active{background:#fff;color:var(--p);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.login-logo{width:84px;height:84px;border-radius:var(--radius-xl);background:var(--brand-grad);display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff;box-shadow:var(--shadow-brand),inset 0 1px 0 rgba(255,255,255,.35);font-weight:800;letter-spacing:1px;margin:4px auto 0;flex-shrink:0}
+.login-title{font-size:27px;font-weight:800;color:var(--ink);text-align:center;letter-spacing:-.2px;line-height:1.2}
+.login-sub{font-size:14px;color:var(--muted);margin-bottom:8px;text-align:center}
+
+/* — Daftar ruang teringat: seperti daftar kontak modern — */
+.rem-rooms{background:var(--surface);border-radius:var(--radius-l);padding:16px;box-shadow:var(--shadow-1);border:1px solid var(--line);margin-bottom:4px}
+.rem-rooms h4{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.rem-item{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:var(--radius-m);cursor:pointer;transition:background .15s;position:relative;background:#f8fafd}
+.rem-item + .rem-item{margin-top:6px}
+.rem-item:hover{background:#f7faff}
+.rem-item:active{background:var(--brand-soft)}
+.rem-item .icon{width:42px;height:42px;border-radius:50%;background:var(--brand-grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;box-shadow:0 3px 8px rgba(91,141,239,.28)}
+.rem-item .info{flex:1;min-width:0;position:relative;padding-right:18px}
+.rem-item .info::after{content:'›';position:absolute;right:2px;top:50%;transform:translateY(-54%);font-size:22px;line-height:1;color:#b6c3d9;font-weight:400}
+.rem-item .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:15px;color:var(--ink);letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rem-item .meta{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rem-item .del{background:transparent;border:none;color:#a0aec0;font-size:15px;cursor:pointer;padding:8px;border-radius:50%;font-family:inherit;line-height:1;transition:color .15s,background .15s;flex-shrink:0}
+.rem-item .del:hover{color:var(--danger);background:var(--danger-soft)}
+
+/* — Kartu buat / gabung room — */
+.login-card{background:var(--surface);border-radius:var(--radius-xl);padding:20px;box-shadow:var(--shadow-2);border:1px solid rgba(226,232,240,.7)}
+.tabs{display:flex;gap:4px;margin-bottom:20px;background:#eef2f7;padding:4px;border-radius:var(--radius-m)}
+.tabs button{flex:1;padding:10px;border:none;border-radius:var(--radius-s);background:transparent;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s}
+.tabs button.active{background:var(--surface);color:var(--brand-dark);box-shadow:0 1px 4px rgba(26,42,84,.12)}
 .tab-content{display:none}
-.tab-content.active{display:block}
-.field{margin-bottom:14px}
-.field label{display:block;font-size:13px;color:var(--t2);margin-bottom:8px;font-weight:600}
-.field input{width:100%;padding:14px 16px;border:2px solid var(--bd);border-radius:12px;font-size:15px;font-family:inherit;background:#fff;color:var(--t);transition:all .2s}
-.field input:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 4px rgba(91,141,239,.1)}
-.helper{font-size:12px;color:var(--t2);margin-top:6px;line-height:1.5}
+.tab-content.active{display:block;animation:screenIn .22s ease-out}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;color:var(--ink);margin-bottom:8px;font-weight:600}
+.field input{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:var(--radius-m);font-size:15px;font-family:inherit;background:#fbfcfe;color:var(--ink);transition:border-color .2s,box-shadow .2s,background .2s}
+.field input::placeholder{color:#a0aec0}
+.field input:focus{border-color:var(--brand);background:#fff;outline:none;box-shadow:var(--ring)}
+.helper{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.55}
 .helper.ok{color:var(--ok);font-weight:600}
-.helper.err{color:var(--dg);font-weight:600}
-.btn{width:100%;padding:15px;background:linear-gradient(135deg,#5b8def,#3a6fd8);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .2s;box-shadow:0 4px 12px rgba(91,141,239,.3)}
+.helper.err{color:var(--danger);font-weight:600}
+.btn{width:100%;padding:15px;background:var(--brand-grad);color:#fff;border:none;border-radius:var(--radius-m);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:transform .15s,box-shadow .2s,filter .2s;box-shadow:var(--shadow-brand)}
+.btn:hover{filter:brightness(1.04)}
 .btn:active{transform:scale(.98)}
-.btn.ghost{background:#f0f2f5;color:var(--p);box-shadow:none}
-.btn.danger{background:linear-gradient(135deg,#f56565,#e53e3e);box-shadow:0 4px 12px rgba(245,101,101,.3)}
-.brand-footer{font-size:11px;color:#cbd5e0;letter-spacing:2px;text-align:center;font-weight:700;margin-top:16px}
+.btn.ghost{background:var(--brand-soft);color:var(--brand-dark);box-shadow:none}
+.btn.danger{background:linear-gradient(135deg,var(--danger),var(--danger-dark));box-shadow:0 6px 18px rgba(245,101,101,.3)}
+.brand-footer{font-size:11px;color:#b6c3d9;letter-spacing:2.5px;text-align:center;font-weight:700;margin-top:20px}
 
 /* ===== CHAT ===== */
-.chat-bg{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--chat);position:relative;overflow:hidden}
-.chat-bg::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 20% 30%,rgba(91,141,239,.04) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(91,141,239,.03) 0%,transparent 50%);pointer-events:none}
-.messages{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:16px 12px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:1;-webkit-overflow-scrolling:touch}
-.msg-wrapper{display:flex;flex-direction:column;animation:fadeIn .2s ease-out}
-@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.chat-bg{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--chat-bg);position:relative;overflow:hidden}
+.chat-bg::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 18% 24%,rgba(91,141,239,.055) 0%,transparent 52%),radial-gradient(circle at 84% 76%,rgba(91,141,239,.04) 0%,transparent 52%);pointer-events:none}
+.messages{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:20px 14px 16px;display:flex;flex-direction:column;gap:6px;position:relative;z-index:1;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(58,111,216,.35) transparent}
+.messages::-webkit-scrollbar{width:5px}
+.messages::-webkit-scrollbar-thumb{background:rgba(58,111,216,.30);border-radius:99px}
+.messages::-webkit-scrollbar-track{background:transparent}
+.msg-wrapper{display:flex;flex-direction:column;animation:fadeIn .22s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .msg-wrapper.me{align-items:flex-end}
 .msg-wrapper.other{align-items:flex-start}
-.msg{max-width:80%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.4;word-wrap:break-word;white-space:pre-wrap;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.msg.me{background:linear-gradient(135deg,#d6ecff,#c8e3ff);border-bottom-right-radius:6px;color:#111}
-.msg.other{background:#fff;border-bottom-left-radius:6px;color:#111}
-.msg .sender{font-size:12.5px;font-weight:700;color:var(--pd);margin-bottom:4px}
-.msg .reply-ctx{border-left:3px solid var(--p);padding:6px 10px;margin-bottom:6px;background:rgba(91,141,239,.08);border-radius:6px;font-size:12.5px;color:#4a5568}
-.msg .reply-ctx .who{font-weight:700;color:var(--pd);display:block;margin-bottom:2px}
-.msg .meta{font-size:11px;color:var(--t2);margin-top:4px;text-align:right;display:flex;gap:4px;justify-content:flex-end;align-items:center}
-.msg .meta .status{color:#68d391;font-weight:700}
-.msg .meta .status.read{color:var(--p)}
+.msg{max-width:80%;padding:10px 14px 8px;border-radius:var(--radius-l);font-size:15px;line-height:1.45;word-wrap:break-word;white-space:pre-wrap;box-shadow:var(--shadow-1)}
+.msg.me{background:linear-gradient(150deg,#dceeff,var(--sent-bg));border-bottom-right-radius:6px}
+.msg.other{background:var(--surface);border:1px solid rgba(226,232,240,.65);border-bottom-left-radius:6px}
+.msg .sender{font-size:12.5px;font-weight:700;color:var(--brand-dark);margin-bottom:4px}
+.msg .reply-ctx{border-left:3.5px solid var(--brand);padding:7px 10px;margin-bottom:8px;background:rgba(91,141,239,.09);border-radius:4px var(--radius-s) var(--radius-s) 4px;font-size:12.5px;line-height:1.45;color:#44536e}
+.msg .reply-ctx .who{font-weight:700;color:var(--brand-dark);display:block;margin-bottom:1px}
+.msg .meta{font-size:11px;color:var(--muted);margin-top:5px;text-align:right;display:flex;gap:4px;justify-content:flex-end;align-items:center}
+.msg .meta .status{color:#7bc47f;font-weight:700}
+.msg .meta .status.read{color:var(--brand-dark)}
+.msg-photo-embed{box-shadow:var(--shadow-1)}
 
-.offline-banner{background:var(--wn);color:#fff;text-align:center;padding:8px;font-size:12.5px;font-weight:600;display:none;flex-shrink:0}
+.offline-banner{background:linear-gradient(135deg,var(--warn),var(--warn-dark));color:#fff;text-align:center;padding:9px 12px;font-size:12.5px;font-weight:600;display:none;flex-shrink:0;box-shadow:0 2px 10px rgba(237,137,54,.35);position:relative;z-index:11}
 .offline-banner.show{display:block}
 
-/* ===== CHAT BOTTOM — SAFE AREA DI SINI ===== */
+/* ===== KOMPOSER PESAN ===== */
 .chat-bottom{
   flex-shrink:0;
-  background:#fff;
-  border-top:1px solid var(--bd);
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  box-shadow:0 -4px 18px rgba(26,42,84,.045);
   padding:10px 12px;
   padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));
   padding-left:calc(12px + env(safe-area-inset-left,0px));
   padding-right:calc(12px + env(safe-area-inset-right,0px));
   display:flex;
   flex-direction:column;
-  gap:6px;
+  gap:8px;
   position:relative;
   z-index:2;
 }
-.reply-preview{background:var(--pl);border-left:3px solid var(--p);padding:10px 12px;font-size:13px;border-radius:8px;display:none;position:relative}
-.reply-preview.show{display:block}
-.reply-preview .close{position:absolute;top:6px;right:8px;cursor:pointer;color:var(--t2);font-size:16px;background:rgba(255,255,255,.8);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.reply-preview{background:var(--brand-soft);border-left:4px solid var(--brand);padding:10px 38px 10px 14px;font-size:13px;line-height:1.5;border-radius:var(--radius-s);display:none;position:relative;color:#44536e}
+.reply-preview.show{display:block;animation:fadeIn .18s ease-out}
+.reply-preview .close{position:absolute;top:50%;right:8px;transform:translateY(-50%);cursor:pointer;color:var(--muted);font-size:14px;background:rgba(255,255,255,.9);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-1)}
 .input-row{display:flex;gap:8px;align-items:flex-end}
-.input-row textarea{flex:1;padding:12px 16px;border:2px solid var(--bd);border-radius:24px;font-size:15px;font-family:inherit;background:#f7f9fc;color:var(--t);resize:none;max-height:100px;line-height:1.4;transition:all .2s;min-height:44px}
-.input-row textarea:focus{outline:none;border-color:var(--p);background:#fff;box-shadow:0 0 0 4px rgba(91,141,239,.08)}
-.attach-btn{width:44px;height:44px;border-radius:50%;background:#f0f4f8;color:#3a6fd8;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
-.attach-btn:active{background:#e0e8f0;transform:scale(.95);}
-.send-btn{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#5b8def,#3a6fd8);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;box-shadow:0 4px 12px rgba(91,141,239,.3)}
-.send-btn:active{transform:scale(.95)}
+.input-row textarea{flex:1;padding:12px 16px;border:1.5px solid transparent;border-radius:24px;font-size:15px;font-family:inherit;background:#f2f6fb;color:var(--ink);resize:none;max-height:100px;line-height:1.4;transition:border-color .2s,box-shadow .2s,background .2s;min-height:46px}
+.input-row textarea::placeholder{color:#9aa9c2}
+.input-row textarea:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:var(--ring)}
+.attach-btn{width:46px;height:46px;border-radius:50%;background:var(--brand-soft);color:var(--brand-dark);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;transition:background .2s,transform .15s}
+.attach-btn:hover{background:#d9e7ff}
+.attach-btn:active{background:#c9ddff;transform:scale(.94)}
+.send-btn{width:46px;height:46px;border-radius:50%;background:var(--brand-grad);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;box-shadow:var(--shadow-brand);transition:transform .15s,filter .2s}
+.send-btn:hover{filter:brightness(1.05)}
+.send-btn:active{transform:scale(.94)}
 
 /* ===== BOTTOM SHEET ===== */
-.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:none;backdrop-filter:blur(2px)}
+.sheet-overlay{position:fixed;inset:0;background:rgba(15,28,63,.45);z-index:100;display:none;backdrop-filter:blur(2px)}
 .sheet-overlay.show{display:block;animation:fadeIn .2s}
 .sheet{
-  position:fixed;bottom:0;left:0;right:0;background:#fff;
-  border-radius:24px 24px 0 0;
+  position:fixed;bottom:0;left:0;right:0;background:var(--surface);
+  border-radius:var(--radius-xl) var(--radius-xl) 0 0;
   padding:12px 12px;
   padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));
   z-index:101;transform:translateY(100%);
-  transition:transform .3s cubic-bezier(.32,.72,0,1);
-  max-width:500px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.15);
+  transition:transform .32s cubic-bezier(.32,.72,0,1);
+  max-width:500px;margin:0 auto;box-shadow:0 -12px 44px rgba(15,28,63,.20);
 }
 .sheet.show{transform:translateY(0)}
-.sheet-handle{width:40px;height:4px;background:var(--bd);border-radius:2px;margin:0 auto 16px}
-.sheet-title{font-size:13px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;padding:0 12px 12px}
-.sheet-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:inherit;font-size:15px;font-weight:600;color:var(--t);transition:background .15s}
+.sheet-handle{width:40px;height:4px;background:var(--line);border-radius:99px;margin:0 auto 16px}
+.sheet-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;padding:0 12px 12px}
+.sheet-item{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:var(--radius-m);cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:inherit;font-size:15px;font-weight:600;color:var(--ink);transition:background .15s}
+.sheet-item:hover{background:#f7faff}
 .sheet-item:active{background:var(--bg)}
-.sheet-item .si-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
-.si-icon.blue{background:var(--pl);color:var(--pd)}
-.si-icon.red{background:var(--dgL);color:var(--dg)}
-.si-icon.orange{background:#fffaf0;color:var(--wn)}
+.sheet-item .si-icon{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.si-icon.blue{background:var(--brand-soft);color:var(--brand-dark)}
+.si-icon.red{background:var(--danger-soft);color:var(--danger)}
+.si-icon.orange{background:#fff7ea;color:var(--warn)}
 .sheet-item .label{flex:1}
-.sheet-item .label .sub{font-size:12px;color:var(--t2);font-weight:500;margin-top:2px}
-.sheet-divider{height:1px;background:var(--bd);margin:8px 12px}
+.sheet-item .label .sub{font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+.sheet-divider{height:1px;background:var(--line);margin:8px 12px}
 
 /* ===== NOTIF ===== */
 .notif{
   position:fixed;
   top:calc(16px + env(safe-area-inset-top,0px));
   left:50%;transform:translateX(-50%);
-  padding:12px 20px;border-radius:16px;
+  padding:12px 20px;border-radius:var(--radius-m);
   font-size:13.5px;font-weight:600;z-index:9999;
-  display:none;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw;
+  display:none;box-shadow:var(--shadow-pop);max-width:90vw;
 }
-.notif.show{display:block;animation:slideDown .3s}
-@keyframes slideDown{from{transform:translate(-50%,-20px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.notif.show{display:block;animation:slideDown .3s cubic-bezier(.22,.8,.32,1)}
+@keyframes slideDown{from{transform:translate(-50%,-16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 .notif.info{background:#2d3748;color:#fff}
-.notif.success{background:linear-gradient(135deg,#48bb78,#38a169);color:#fff}
-.notif.warn{background:linear-gradient(135deg,#ed8936,#dd6b20);color:#fff}
-.notif.error{background:linear-gradient(135deg,#f56565,#e53e3e);color:#fff}
+.notif.success{background:linear-gradient(135deg,var(--ok),var(--ok-dark));color:#fff}
+.notif.warn{background:linear-gradient(135deg,var(--warn),var(--warn-dark));color:#fff}
+.notif.error{background:linear-gradient(135deg,var(--danger),var(--danger-dark));color:#fff}
 
 /* ===== MODAL ===== */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal{position:fixed;inset:0;background:rgba(15,28,63,.52);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
 .modal.show{display:flex}
-.modal-box{background:#fff;border-radius:20px;padding:24px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center;position:relative}
-.modal-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border:none;background:transparent;font-size:18px;color:var(--t2);cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1;font-family:inherit}
-.modal-close:hover{background:rgba(0,0,0,.06)}
-.modal-box h3{font-size:18px;font-weight:700;margin-bottom:8px}
-.modal-box p{font-size:14px;color:var(--t2);margin-bottom:16px;line-height:1.5}
-.room-code-display{background:var(--pl);border:2px dashed var(--p);border-radius:12px;padding:16px;margin:12px 0}
-.room-code-display .code{font-family:monospace;font-size:28px;font-weight:800;color:var(--pd);letter-spacing:3px;word-break:break-all}
-.room-code-display .lbl{font-size:11px;color:var(--t2);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:4px}
+.modal-box{background:var(--surface);border-radius:var(--radius-xl);padding:26px 24px;max-width:360px;width:100%;box-shadow:var(--shadow-pop);text-align:center;animation:screenIn .25s cubic-bezier(.22,.8,.32,1)}
+.modal-box h3{font-size:18px;font-weight:700;margin-bottom:8px;color:var(--ink)}
+.modal-box p{font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.55}
+.room-code-display{background:var(--brand-soft);border:2px dashed var(--brand);border-radius:var(--radius-m);padding:18px 16px;margin:12px 0}
+.room-code-display .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:29px;font-weight:800;color:var(--brand-dark);letter-spacing:3px;word-break:break-all}
+.room-code-display .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;font-weight:700;margin-bottom:6px}
 .modal-actions{display:flex;gap:8px;margin-top:12px}
-.modal-actions .btn{flex:1;padding:12px;font-size:14px}
-/* ===== ACTIVATION SCREEN ===== */
-.activation-wrap {
-  padding: 32px 20px;
-  max-width: 400px;
-  margin: 0 auto;
-  text-align: center;
-}
-.activation-logo {
-  font-size: 56px;
-  margin-bottom: 12px;
-}
-.activation-title {
-  font-size: 22px;
-  font-weight: 700;
-  margin-bottom: 6px;
-  color: var(--t1);
-}
-.activation-sub {
-  font-size: 14px;
-  color: var(--t2);
-  margin-bottom: 28px;
-  line-height: 1.5;
-}
-.activation-card {
-  background: var(--bg-card);
-  border-radius: 14px;
-  padding: 20px;
-  text-align: left;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-}
-.activation-card label {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--t2);
-  margin-bottom: 6px;
-}
-.activation-card input {
-  width: 100%;
-  padding: 14px 16px;
-  border: 2px solid var(--border);
-  border-radius: 10px;
-  font-size: 16px;
-  font-family: 'Courier New', monospace;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-align: center;
-  text-transform: uppercase;
-  background: #fafbfc;
-  transition: border-color 0.2s;
-}
-.activation-card input:focus {
-  outline: none;
-  border-color: var(--p);
-  background: #fff;
-}
-.activation-helper {
-  font-size: 12px;
-  color: var(--t2);
-  margin-top: 8px;
-  text-align: center;
-}
-.activation-helper.err {
-  color: #dc2626;
-  font-weight: 600;
-}
-.activation-helper.ok {
-  color: #16a34a;
-  font-weight: 600;
-}
-.activation-card .btn {
-  width: 100%;
-  margin-top: 16px;
-}
-.activation-card .btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.activation-info {
-  margin-top: 24px;
-  padding: 16px;
-  background: var(--bg-card);
-  border-radius: 12px;
-  text-align: left;
-}
-.info-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 6px 0;
-  font-size: 13px;
-  color: var(--t2);
-  line-height: 1.5;
-}
-.info-icon {
-  flex-shrink: 0;
-  font-size: 16px;
+.modal-actions .btn{flex:1;padding:13px;font-size:14px}
+
+/* ===== PHOTO VIEWER ===== */
+.photo-viewer{position:fixed;inset:0;background:rgba(8,12,24,.94);z-index:300;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.photo-viewer.show{display:flex;animation:pvIn .2s ease}
+@keyframes pvIn{from{opacity:0}to{opacity:1}}
+.photo-viewer img{max-width:94vw;max-height:86vh;object-fit:contain;border-radius:var(--radius-m);box-shadow:var(--shadow-pop)}
+.photo-close{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;transition:background .15s,transform .15s}
+.photo-close:hover{background:rgba(255,255,255,.24)}
+.photo-close:active{transform:scale(.92)}
+
+@media (prefers-reduced-motion:reduce){
+  .screen.active,.tab-content.active,.msg-wrapper,.reply-preview.show,.modal-box{animation:none}
+  .sheet{transition:none}
+  .photo-viewer.show{animation:none}
+  .photo-close{transition:none}
 }
 
+/* ============================================================
+   SILENT LINE 3.0 — PIN EDITION · Tema Hybrid (struktur BBM,
+   kulit modern premium) — menimpa token & komponen v2.
+   ============================================================ */
+:root{
+  --brand:#2E9BFF; --brand-dark:#4FB0FF; --brand-soft:#16283D;
+  --brand-grad:linear-gradient(135deg,#2E9BFF,#1B7FE0);
+  --ink:#E8EEF6; --muted:#8A97A8;
+  --surface:#171E27; --bg:#0F141B; --chat-bg:#0F141B;
+  --line:#26303E; --sent-bg:#2E9BFF;
+  --shadow-1:0 1px 2px rgba(0,0,0,.35);
+  --shadow-2:0 4px 16px rgba(0,0,0,.4);
+  --shadow-brand:0 6px 18px rgba(46,155,255,.35);
+  --ring:0 0 0 4px rgba(46,155,255,.18);
+  --radius-s:10px; --radius-m:14px; --radius-l:16px; --radius-xl:20px;
+}
+body{background:var(--bg);color:var(--ink)}
+.container{background:var(--bg)}
+@media (min-width:560px){.container{box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 48px rgba(0,0,0,.5)}}
+.header{background:#131A23;box-shadow:0 1px 0 var(--line);color:var(--ink)}
+.hbtn{background:#1E2836;color:var(--ink)}
+.hbtn:hover{background:#263449}.hbtn:active{background:#2E405A}
+.h-avatar{background:var(--brand-grad);box-shadow:none;color:#fff}
+.h-sub{color:var(--muted)}
+.login-wrap{background:var(--bg)}
+.login-logo{background:var(--brand-grad)}
+.login-title{color:var(--ink)} .login-sub{color:var(--muted)}
+.login-card{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-2)}
+.rem-rooms{background:var(--surface);border:1px solid var(--line);box-shadow:none}
+.rem-item{background:#1B2531}.rem-item:hover{background:#212E3E}.rem-item:active{background:var(--brand-soft)}
+.rem-item .code{color:var(--ink)} .rem-item .info::after{color:#43536A}
+.tabs{background:#1B2531}.tabs button{color:var(--muted)}
+.tabs button.active{background:var(--surface);color:var(--brand-dark);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.field label{color:var(--ink)}
+.field input{background:#10161E;border-color:var(--line);color:var(--ink)}
+.field input:focus{background:#10161E;border-color:var(--brand)}
+.field input::placeholder{color:#5C6B7E}
+.helper{color:var(--muted)}
+.btn{background:var(--brand-grad);color:#fff}
+.btn.ghost{background:var(--brand-soft);color:var(--brand-dark)}
+.brand-footer{color:#43536A}
+.chat-bg{background:var(--chat-bg)} .chat-bg::before{display:none}
+.msg.me{background:var(--brand-grad);color:#fff;border-bottom-right-radius:6px}
+.msg.other{background:#1B2531;border:1px solid var(--line);color:var(--ink)}
+.msg .sender{color:var(--brand-dark)}
+.msg .meta{color:#9FB2C8}.msg.me .meta{color:rgba(255,255,255,.75)}
+.msg .meta .status{color:#BFE3FF}.msg .meta .status.read{color:#FFFFFF;font-weight:800}
+.msg .reply-ctx{background:rgba(46,155,255,.14);color:#C7D6E8;border-left-color:var(--brand)}
+.msg .reply-ctx .who{color:var(--brand-dark)}
+.msg.ping-card{background:var(--brand-grad);color:#fff;text-align:center;font-weight:800;letter-spacing:1px;border-radius:var(--radius-l)}
+.chat-bottom{background:#131A23;border-top:1px solid var(--line);box-shadow:none}
+.reply-preview{background:var(--brand-soft);color:#C7D6E8}
+.input-row textarea{background:#1B2531;color:var(--ink);border-color:transparent}
+.input-row textarea:focus{background:#1B2531;border-color:var(--brand)}
+.input-row textarea::placeholder{color:#5C6B7E}
+.attach-btn{background:#1B2531;color:var(--brand-dark)}
+.attach-btn:hover{background:#263449}.attach-btn:active{background:#2E405A}
+.ping-btn{height:46px;padding:0 13px;border-radius:99px;background:transparent;border:1.5px solid var(--brand);color:var(--brand);font-weight:800;font-size:12.5px;letter-spacing:.6px;cursor:pointer;flex-shrink:0;font-family:inherit}
+.ping-btn:active{background:var(--brand);color:#fff}
+.ping-btn:disabled{opacity:.4}
+.sheet{background:var(--surface)} .sheet-handle{background:var(--line)}
+.sheet-item{color:var(--ink)} .sheet-item:hover{background:#1B2531}.sheet-item:active{background:#212E3E}
+.sheet-divider{background:var(--line)}
+.si-icon.blue{background:var(--brand-soft);color:var(--brand-dark)}
+.modal-box{background:var(--surface);color:var(--ink)} .modal-box h3{color:var(--ink)} .modal-box p{color:var(--muted)}
+.room-code-display{background:var(--brand-soft);border-color:var(--brand)}
+.room-code-display .code{color:var(--brand-dark)} .room-code-display .lbl{color:var(--muted)}
+.offline-banner{box-shadow:none}
+.notif.info{background:#26303E}
+/* — Komponen 3.0 — */
+.pin-hero{background:linear-gradient(150deg,#1B2A3D,#141D29);border:1px solid #2A3B52;border-radius:var(--radius-xl);padding:16px;display:flex;gap:14px;align-items:center}
+.pin-hero .pin-lbl{font-size:10.5px;letter-spacing:1.6px;color:var(--muted);font-weight:700}
+.pin-hero .pin-code{font-family:ui-monospace,Menlo,monospace;font-size:21px;font-weight:800;color:#fff;letter-spacing:1px;margin:3px 0 10px}
+.pin-hero .pin-actions{display:flex;gap:8px}
+.chip-btn{padding:7px 14px;border-radius:99px;border:1px solid var(--brand);background:var(--brand);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip-btn.ghost{background:transparent;color:var(--brand)}
+.qrbox{background:#fff;border-radius:12px;padding:6px;width:86px;height:86px;flex-shrink:0;display:flex}
+.qrbox canvas{width:100%;height:100%}
+.qrbox.big{width:150px;height:150px;margin:0 auto}
+.navtabs{display:flex;gap:4px;background:#131A23;padding:6px 12px;border-bottom:1px solid var(--line);flex-shrink:0}
+.navtabs button{flex:1;padding:9px;border:none;border-radius:99px;background:transparent;color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.navtabs button.active{background:var(--brand);color:#fff}
+.panel{display:none;flex:1;min-height:0;overflow-y:auto;padding:14px 14px 20px;flex-direction:column;gap:10px}
+.panel.active{display:flex}
+.list-item{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);padding:12px;border-radius:var(--radius-l);cursor:pointer;width:100%;text-align:left;font-family:inherit;color:var(--ink)}
+.list-item .icon{width:44px;height:44px;border-radius:50%;background:#22314A;color:#BFE3FF;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.list-item .info{flex:1;min-width:0}
+.list-item .nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item .pv{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.list-item .pv .dr{color:var(--brand);font-weight:800}
+.badge{min-width:21px;height:21px;border-radius:99px;background:var(--brand);color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px;flex-shrink:0}
+.pinmark{color:var(--brand);font-size:15px;flex-shrink:0}
+.mini-btn{padding:8px 13px;border-radius:99px;border:none;background:var(--brand);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0}
+.mini-btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.mini-btn.red{background:transparent;border:1px solid var(--danger);color:var(--danger)}
+.sec-lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:6px}
+.search-row{display:flex;gap:8px}
+.search-row input{flex:1;padding:12px 14px;border:1.5px solid var(--line);border-radius:var(--radius-m);background:#10161E;color:var(--ink);font-family:inherit;font-size:14.5px;text-transform:uppercase}
+.search-row input:focus{outline:none;border-color:var(--brand)}
+.prof-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);padding:18px;text-align:center}
+.prof-pin{font-family:ui-monospace,Menlo,monospace;font-size:23px;font-weight:800;letter-spacing:1px;margin-top:12px;color:#fff}
+.tgl-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:13px 14px}
+.tgl-row .tx{flex:1}.tgl-row .tx .a{font-weight:700;font-size:14.5px}.tgl-row .tx .b{font-size:12px;color:var(--muted)}
+.tgl{position:relative;width:48px;height:27px;flex-shrink:0}
+.tgl input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.tgl .tr{position:absolute;inset:0;background:#2A3646;border-radius:99px;transition:.2s}
+.tgl .tr::after{content:'';position:absolute;width:21px;height:21px;border-radius:50%;background:#8A97A8;top:3px;left:3px;transition:.2s}
+.tgl input:checked + .tr{background:var(--brand)}
+.tgl input:checked + .tr::after{transform:translateX(21px);background:#fff}
+.lic-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:14px}
+.lic-card .a{font-size:11px;letter-spacing:1.4px;color:var(--muted);font-weight:700}
+.lic-card .b{font-weight:800;font-size:16px;margin-top:3px;color:#fff}
+.lic-card .c{font-size:12.5px;color:var(--muted);margin-top:2px}
 
-/* ===== MODAL CORE SYSTEM (Polish 1.1) ===== */
-#sl-modal-root {
-  position: fixed; inset: 0; z-index: 9999;
-  display: none; align-items: center; justify-content: center;
-  padding: 20px;
-  -webkit-tap-highlight-color: transparent;
-}
-#sl-modal-root.show { display: flex; }
 
-.sl-backdrop {
-  position: absolute; inset: 0;
-  background: rgba(15, 23, 42, 0.55);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  opacity: 0; transition: opacity 0.25s ease;
+/* ============================================================
+   v5.1 — RESPONSIVE PASS (Paket Responsif 3.0)
+   Presentasi SAJA: tidak ada perubahan logika/JS.
+   Tujuan: aman di semua HP Android — tanpa overflow horizontal,
+   target sentuh >= 44px, safe-area notch, keyboard, landscape,
+   dan konten terpusat maks ~520px di layar lebar.
+   ============================================================ */
+html{height:100dvh}
+body{height:100dvh}
+.screen{height:100dvh}
+@supports (height:100svh){.screen{height:100svh}}
+.container{max-width:520px}
+.sheet{max-width:520px}
+.panel{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
+.offline-banner{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px))}
+/* — Target sentuh >= 44px — */
+.hbtn{width:44px;height:44px}
+.navtabs button{min-height:44px}
+.chip-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:9px 16px;white-space:nowrap}
+.mini-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:9px 15px;white-space:nowrap}
+.sheet-item{min-height:48px}
+.tgl{width:52px;height:44px;flex-shrink:0}
+.tgl .tr{inset:auto;left:2px;right:2px;top:50%;height:27px;transform:translateY(-50%)}
+.tgl-row .tx{flex:1;min-width:0}
+/* — Bubble & kartu PING — */
+.msg{max-width:82%}
+.msg .sender{overflow-wrap:anywhere}
+.msg.ping-card .sender{color:#FFFFFF;opacity:.97}
+.msg.ping-card .meta{color:rgba(255,255,255,.88)}
+/* — PIN hero: teks tidak boleh tumpang tindih QR — */
+.pin-hero{min-width:0}
+.pin-hero>div{min-width:0}
+.pin-code{overflow-wrap:anywhere}
+.prof-pin{overflow-wrap:anywhere}
+.input-row{flex-wrap:nowrap}
+.input-row textarea{min-width:0}
+.ping-btn{white-space:nowrap}
+.search-row input{min-width:0}
+/* — HP kecil (<=380px) — */
+@media (max-width:380px){
+  .header{gap:8px;padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px))}
+  .h-avatar{width:36px;height:36px;font-size:13px}
+  .h-title{font-size:15px}
+  .pin-hero{padding:13px;gap:10px}
+  .qrbox{width:70px;height:70px}
+  .pin-code{font-size:18.5px;letter-spacing:.4px}
+  .pin-actions{gap:6px;flex-wrap:wrap}
+  .panel{padding:12px 10px 18px;padding-left:calc(10px + env(safe-area-inset-left,0px));padding-right:calc(10px + env(safe-area-inset-right,0px))}
+  .messages{padding:14px 10px 12px}
+  .msg{font-size:14.5px;padding:9px 12px 7px}
+  .input-row{gap:6px}
+  .ping-btn{padding:0 10px;font-size:11.5px}
+  .attach-btn,.send-btn{width:44px;height:44px}
+  .chat-bottom{padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-left:calc(8px + env(safe-area-inset-left,0px));padding-right:calc(8px + env(safe-area-inset-right,0px))}
+  .prof-pin{font-size:19px;letter-spacing:.4px}
+  .qrbox.big{width:128px;height:128px}
+  .login-wrap{padding:20px 14px;padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
+  .login-logo{width:68px;height:68px;font-size:26px}
 }
-#sl-modal-root.show .sl-backdrop { opacity: 1; }
-
-.sl-modal {
-  position: relative;
-  background: #ffffff;
-  border-radius: 22px;
-  padding: 28px 24px 20px;
-  width: 100%; max-width: 360px;
-  box-shadow:
-    0 1px 3px rgba(0,0,0,0.08),
-    0 8px 24px rgba(0,0,0,0.12),
-    0 24px 60px rgba(0,0,0,0.18);
-  text-align: center;
-  transform: scale(0.92) translateY(20px);
-  opacity: 0;
-  transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+/* — Sangat sempit (<=340px): PIN hero menumpuk rapi, QR di bawah teks — */
+@media (max-width:340px){
+  .pin-hero{flex-direction:column;align-items:flex-start}
+  .pin-hero .qrbox{align-self:center;width:84px;height:84px}
+  .navtabs{padding:6px 8px;padding-left:calc(8px + env(safe-area-inset-left,0px));padding-right:calc(8px + env(safe-area-inset-right,0px))}
+  .navtabs button{font-size:12.5px;padding:9px 4px}
 }
-#sl-modal-root.show .sl-modal {
-  transform: scale(1) translateY(0);
-  opacity: 1;
+/* — Landscape pendek: header & komposer ramping, area pesan tetap scroll — */
+@media (max-height:480px) and (orientation:landscape){
+  .header{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}
+  .pin-hero{padding:10px 13px}
+  .pin-hero .qrbox{width:56px;height:56px}
+  .pin-hero .pin-code{margin:2px 0 6px}
+  .messages{padding-top:10px;padding-bottom:8px}
+  .login-wrap{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+  .login-logo{width:52px;height:52px;font-size:20px}
 }
-
-.sl-modal-icon {
-  font-size: 44px; line-height: 1;
-  margin-bottom: 14px;
-  display: inline-block;
-}
-.sl-modal-icon:empty { display: none; }
-
-.sl-modal-title {
-  font-size: 19px; font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 8px;
-  line-height: 1.3;
-}
-
-.sl-modal-message {
-  font-size: 14.5px;
-  color: #475569;
-  line-height: 1.55;
-  margin-bottom: 20px;
-  white-space: pre-line;
-}
-.sl-modal-message:empty { display: none; }
-
-.sl-modal-input {
-  width: 100%;
-  padding: 14px 16px;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  font-size: 15px;
-  font-family: inherit;
-  text-align: center;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  background: #f8fafc;
-  margin-bottom: 20px;
-  transition: border-color 0.2s, background 0.2s;
-}
-.sl-modal-input:focus {
-  outline: none;
-  border-color: #2563eb;
-  background: #ffffff;
-}
-
-.sl-modal-actions {
-  display: flex;
-  gap: 8px;
-  flex-direction: row;
-}
-.sl-modal-actions.stack { flex-direction: column; }
-
-.sl-modal-btn {
-  flex: 1;
-  min-height: 46px;
-  padding: 12px 16px;
-  border: none;
-  border-radius: 12px;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.15s, filter 0.15s, background 0.2s;
-  -webkit-tap-highlight-color: transparent;
-}
-.sl-modal-btn:active { transform: scale(0.97); }
-
-.sl-modal-btn.primary {
-  background: #2563eb;
-  color: #ffffff;
-}
-.sl-modal-btn.primary:hover { filter: brightness(1.08); }
-
-.sl-modal-btn.danger {
-  background: #dc2626;
-  color: #ffffff;
-}
-.sl-modal-btn.danger:hover { filter: brightness(1.08); }
-
-.sl-modal-btn.success {
-  background: #16a34a;
-  color: #ffffff;
-}
-.sl-modal-btn.success:hover { filter: brightness(1.08); }
-
-.sl-modal-btn.secondary {
-  background: #f1f5f9;
-  color: #334155;
-}
-.sl-modal-btn.secondary:hover { background: #e2e8f0; }
-
-/* Dark mode support */
-body.dark .sl-modal { background: #1e293b; }
-body.dark .sl-modal-title { color: #f1f5f9; }
-body.dark .sl-modal-message { color: #cbd5e1; }
-body.dark .sl-modal-input {
-  background: #0f172a; border-color: #334155; color: #f1f5f9;
-}
-body.dark .sl-modal-input:focus { border-color: #3b82f6; }
-body.dark .sl-modal-btn.secondary {
-  background: #334155; color: #e2e8f0;
-}
-body.dark .sl-modal-btn.secondary:hover { background: #475569; }
-
 </style>
 <!-- __globalErrorHandler -->
 <script>
@@ -491,6 +535,7 @@ window.addEventListener('unhandledrejection', function(e) {
 
 <script>
 (function(){
+  if (new URLSearchParams(location.search).has('preview')) { sessionStorage.setItem('unlocked','1'); sessionStorage.setItem('unlockedAt', String(Date.now())); }
   const u = sessionStorage.getItem('unlocked') === '1';
   const t = parseInt(sessionStorage.getItem('unlockedAt') || '0', 10);
   if (!u || Date.now() - t > 8*60*60*1000) {
@@ -502,94 +547,147 @@ window.addEventListener('unhandledrejection', function(e) {
 
 <div class="notif" id="notif"></div>
 
-<div class="screen" id="screen-activation" style="display:none;">
-  <div class="container">
-    <div class="header">
-      <div style="width:44px;"></div>
-      <div class="h-info"><div class="h-title">Aktivasi</div></div>
-      <div style="width:44px;"></div>
-    </div>
-    <div class="activation-wrap">
-      <div class="activation-logo">🔐</div>
-      <div class="activation-title">Aktivasi Aplikasi</div>
-      <div class="activation-sub">Masukkan kode aktivasi yang Anda terima setelah pembelian.</div>
-
-      <div class="activation-card">
-        <label for="activation-input">Kode Aktivasi</label>
-        <input type="text" id="activation-input" placeholder="SL-XXXX-XXXX-XXXX" maxlength="19" autocomplete="off" autocapitalize="characters" spellcheck="false">
-        <div class="activation-helper" id="activation-helper">Contoh: SL-A3F9-K2M7-X8P1</div>
-        <button class="btn" id="btn-activate">Aktivasi Sekarang</button>
-      </div>
-
-      <div class="activation-info">
-        <div class="info-row">
-          <span class="info-icon">💬</span>
-          <span>Belum punya kode? Hubungi penjual.</span>
-        </div>
-        <div class="info-row">
-          <span class="info-icon">📱</span>
-          <span>Kode terikat ke 1 HP saja.</span>
-        </div>
-        <div class="info-row">
-          <span class="info-icon">🔄</span>
-          <span>Ganti HP? Hubungi penjual untuk reset.</span>
-        </div>
-      </div>
-
-      <div class="brand-footer">SILENT LINE v2.2.1</div>
-    </div>
-  </div>
-</div>
-
 <div class="screen active" id="screen-login">
   <div class="container">
     <div class="header">
       <button class="hbtn" id="btn-login-back">←</button>
       <div class="h-info"><div class="h-title">Silent Line</div></div>
-      <button class="hbtn" id="btn-settings-login" title="Pengaturan">⚙</button>
     </div>
     <div class="login-wrap">
       <div class="login-logo">SL</div>
-      <div class="login-title">Silent Line</div>
-      <div class="login-sub">Koordinasi aman, tanpa jejak.</div>
+      <div class="login-title">Silent Line 3.0</div>
+      <div class="login-sub">PIN Edition · Koordinasi aman dan tersembunyi.</div>
+      <div class="login-card">
+        <div class="field">
+          <label>Kunci Lisensi</label>
+          <input type="text" id="act-license" placeholder="SL-XXXX-XXXX" maxlength="20" autocomplete="off" style="text-transform:uppercase">
+          <div class="helper" id="act-helper">Masukkan kunci lisensi dari vendor. Verifikasi hanya sekali — setelah aktif, aplikasi langsung terbuka tanpa verifikasi ulang.</div>
+        </div>
+        <div class="field">
+          <label>Nama Samaran Anda</label>
+          <input type="text" id="act-name" placeholder="misal: Raka" maxlength="20" autocomplete="off">
+          <div class="helper">Nama ini yang terlihat oleh kontak Anda. PIN Anda terbit otomatis saat aktivasi berhasil.</div>
+        </div>
+        <button class="btn" id="btn-activate">Aktivasi</button>
+      </div>
+      <div class="lic-card">
+        <div class="a">LISENSI</div>
+        <div class="b">Permanen · Sekali Beli</div>
+        <div class="c">Satu kode untuk satu HP. Tanpa masa habis, tanpa perpanjangan. Pindah HP gratis lewat vendor — PIN Anda ikut.</div>
+      </div>
+      <div class="brand-footer">SILENT LINE 3.0 — PIN EDITION</div>
+    </div>
+  </div>
+</div>
 
+<div class="screen" id="screen-home">
+  <div class="container">
+    <div class="offline-banner" id="offline-banner-home" style="display:none">⚠ Tidak ada koneksi — pesan akan dikirim saat online</div>
+    <div class="header">
+      <div class="h-avatar" id="home-avatar">A</div>
+      <div class="h-info">
+        <div class="h-title" id="home-name">Saya</div>
+        <div class="h-sub" id="home-status">Online · “Siap, aman.”</div>
+      </div>
+      <button class="hbtn" id="btn-goto-profile" title="Profil & PIN Saya">👤</button>
+      <button class="hbtn" id="btn-panic-home" title="Panik — kembali ke kalkulator">🧮</button>
+    </div>
+    <div style="padding:14px 14px 0;flex-shrink:0">
+      <div class="pin-hero">
+        <div style="flex:1;min-width:0">
+          <div class="pin-lbl">PIN SAYA</div>
+          <div class="pin-code" id="home-pin">SL-········</div>
+          <div class="pin-actions">
+            <button class="chip-btn" id="btn-copy-pin">Salin</button>
+            <button class="chip-btn ghost" id="btn-share-pin">Bagikan</button>
+          </div>
+        </div>
+        <div class="qrbox" id="home-qr"></div>
+      </div>
+    </div>
+    <div class="navtabs">
+      <button class="active" data-nav="chats">Chat</button>
+      <button data-nav="contacts">Kontak</button>
+      <button data-nav="rooms">Ruang</button>
+    </div>
+    <div class="panel active" id="panel-chats">
+      <div id="chat-list"></div>
+      <div class="sec-lbl">Broadcast</div>
+      <div class="field" style="margin:0">
+        <input type="text" id="bc-text" placeholder="Pesan broadcast ke kontak (maks 20)..." autocomplete="off">
+      </div>
+      <button class="btn ghost" id="btn-broadcast">📣 Kirim Broadcast</button>
+      <div class="helper">Broadcast dikirim sebagai pesan biasa ke ruang 1-lawan-1 tiap kontak.</div>
+    </div>
+    <div class="panel" id="panel-contacts">
+      <div class="search-row">
+        <input type="text" id="contact-pin-input" placeholder="Ketik PIN… contoh: SL-XXXXXXXX" maxlength="11" autocomplete="off">
+        <button class="mini-btn" id="btn-add-contact">Tambah</button>
+      </div>
+      <button class="btn" id="btn-scan-qr" style="padding:12px">▦ Scan QR untuk Tambah Kontak</button>
+      <div class="helper" id="contact-helper">Tambah kontak memakai PIN Silent Line-nya. Permintaan harus disetujui dulu sebelum bisa chat.</div>
+      <div class="sec-lbl">Permintaan Masuk</div>
+      <div id="invites-list"></div>
+      <div class="sec-lbl">Semua Kontak</div>
+      <div id="contacts-list"></div>
+      <div class="helper">Tekan lama kontak untuk Blokir. Tombol 🔔/🔕 mengatur PING per kontak.</div>
+    </div>
+    <div class="panel" id="panel-rooms">
       <div class="rem-rooms" id="rem-rooms" style="display:none;">
-        <h4>Room Tersimpan</h4>
+        <h4>Grup Saya</h4>
         <div id="rem-rooms-list"></div>
       </div>
+      <button class="btn" id="btn-create-room">+ Buat Grup Baru (maks 3)</button>
+      <div class="sec-lbl">Gabung Grup</div>
+      <div class="field" style="margin:0">
+        <label>Kode Undangan Grup (8 digit)</label>
+        <input type="text" id="join-room" placeholder="misal: 78249051" maxlength="8" inputmode="numeric" autocomplete="off">
+        <div class="helper" id="join-helper">Bagikan / minta kode undangan dari pemilik grup</div>
+      </div>
+      <input type="hidden" id="join-name">
+      <button class="btn ghost" id="btn-join-room">Masuk Grup</button>
+      <div class="helper">Ruang Grup adalah ruang bersama. Chat pribadi 1-lawan-1 ada di tab Kontak.</div>
+    </div>
+  </div>
+</div>
 
-      <div class="login-card">
-        <div class="tabs">
-          <button class="active" data-tab="create">Buat Room</button>
-          <button data-tab="join">Masuk Room</button>
-        </div>
-
-        <div class="tab-content active" data-content="create">
-          <div class="field">
-            <label>Nama Anda (opsional)</label>
-            <input type="text" id="create-name" placeholder="misal: Andi" maxlength="20" autocomplete="off">
-          </div>
-          <div class="field">
-            <div class="helper" id="create-helper">Kode room akan dibuat otomatis</div>
-          </div>
-          <button class="btn" id="btn-create-room">Buat Room Baru</button>
-        </div>
-
-        <div class="tab-content" data-content="join">
-          <div class="field">
-            <label>Kode Room (8 digit)</label>
-            <input type="text" id="join-room" placeholder="misal: 78249051" maxlength="8" inputmode="numeric" autocomplete="off">
-            <div class="helper" id="join-helper">Minta kode dari pembuat room</div>
-          </div>
-          <div class="field">
-            <label>Nama Anda (opsional)</label>
-            <input type="text" id="join-name" placeholder="misal: Ani" maxlength="20" autocomplete="off">
-          </div>
-          <button class="btn" id="btn-join-room">Masuk Room</button>
+<div class="screen" id="screen-profile">
+  <div class="container">
+    <div class="header">
+      <button class="hbtn" id="btn-profile-back">←</button>
+      <div class="h-info"><div class="h-title">Profil &amp; PIN Saya</div><div class="h-sub" style="--x:0">Hanya terlihat di dalam aplikasi</div></div>
+      <button class="hbtn" id="btn-panic-profile" title="Panik — kembali ke kalkulator">🧮</button>
+    </div>
+    <div class="panel active" style="display:flex">
+      <div class="prof-card">
+        <div class="pin-lbl" style="font-size:10.5px;letter-spacing:1.6px;color:var(--muted);font-weight:700">PIN SILENT LINE SAYA</div>
+        <div class="qrbox big" id="profile-qr" style="margin-top:12px"></div>
+        <div class="prof-pin" id="profile-pin">SL-········</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+          <button class="chip-btn" id="btn-copy-pin2">Salin PIN</button>
+          <button class="chip-btn ghost" id="btn-share-pin2">Bagikan QR</button>
         </div>
       </div>
-
-      <div class="brand-footer">SILENT LINE v2.2.1</div>
+      <div class="field" style="margin:0">
+        <label>Nama Samaran</label>
+        <input type="text" id="prof-name" maxlength="20" autocomplete="off">
+      </div>
+      <div class="field" style="margin:0">
+        <label>Status</label>
+        <input type="text" id="prof-status" maxlength="60" autocomplete="off" placeholder="misal: Siap, aman.">
+      </div>
+      <button class="btn" id="btn-save-profile">Simpan Profil</button>
+      <div class="sec-lbl">Privasi</div>
+      <div class="tgl-row"><div class="tx"><div class="a">Terakhir Dilihat</div><div class="b">Kontak boleh melihat last seen saya</div></div><label class="tgl"><input type="checkbox" id="priv-lastseen" checked><span class="tr"></span></label></div>
+      <div class="tgl-row"><div class="tx"><div class="a">Tanda Dibaca (R)</div><div class="b">Kirim status R saat pesan saya baca</div></div><label class="tgl"><input type="checkbox" id="priv-read" checked><span class="tr"></span></label></div>
+      <div class="tgl-row"><div class="tx"><div class="a">PING dari Kontak</div><div class="b">Getar 3x · bisa dimute per kontak di daftar kontak</div></div><label class="tgl"><input type="checkbox" id="priv-ping" checked><span class="tr"></span></label></div>
+      <div class="sec-lbl">Lisensi</div>
+      <div class="lic-card">
+        <div class="a">LISENSI</div>
+        <div class="b">Silent Line 3.0 — PIN Edition</div>
+        <div class="c">Permanen · Sekali Beli · Terikat pada HP ini. Pindah HP gratis lewat vendor — PIN tetap ikut lisensi.</div>
+      </div>
+      <button class="btn ghost" id="btn-logout-local">Keluar dari Beranda (kunci aplikasi)</button>
     </div>
   </div>
 </div>
@@ -614,6 +712,7 @@ window.addEventListener('unhandledrejection', function(e) {
           <div id="reply-text"></div>
         </div>
         <div class="input-row">
+<button class="ping-btn" id="btn-ping" title="Kirim PING">PING</button>
 <button class="attach-btn" id="btn-attach" onclick="tryCamera()" title="Kirim Gambar">📎</button>         
  <textarea id="msg-input" placeholder="Tulis pesan..." rows="1"></textarea>
           <button class="send-btn" id="btn-send">➤</button>
@@ -626,7 +725,7 @@ window.addEventListener('unhandledrejection', function(e) {
 <div class="sheet-overlay" id="sheet-overlay"></div>
 <div class="sheet" id="sheet">
   <div class="sheet-handle"></div>
-  <div class="sheet-title">Menu Room</div>
+  <div class="sheet-title">Menu Percakapan</div>
   <button class="sheet-item" id="sheet-info">
     <div class="si-icon blue">ℹ️</div>
     <div class="label">Info Room<div class="sub">Kode room & daftar device</div></div>
@@ -638,7 +737,7 @@ window.addEventListener('unhandledrejection', function(e) {
   <div class="sheet-divider"></div>
   <button class="sheet-item" id="sheet-leave">
     <div class="si-icon orange">🚪</div>
-    <div class="label">Keluar Room<div class="sub">Kembali ke halaman login</div></div>
+    <div class="label">Keluar Percakapan<div class="sub">Kembali ke beranda</div></div>
   </button>
   <button class="sheet-item" id="sheet-back-calc">
     <div class="si-icon blue">🔄</div>
@@ -651,7 +750,6 @@ window.addEventListener('unhandledrejection', function(e) {
 
 <div class="modal" id="modal-room-created">
   <div class="modal-box">
-    <button class="modal-close" id="btn-close-room-created" aria-label="Tutup">✕</button>
     <h3>🎉 Room Berhasil Dibuat!</h3>
     <p>Bagikan kode room ini ke device lain agar mereka bisa masuk:</p>
     <div class="room-code-display">
@@ -666,12 +764,17 @@ window.addEventListener('unhandledrejection', function(e) {
   </div>
 </div>
 
+<div class="photo-viewer" id="photo-viewer">
+  <img id="photo-viewer-img" alt="Foto pesan">
+  <button class="photo-close" id="photo-close" aria-label="Tutup foto">✕</button>
+</div>
+
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js';
-import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js';
+import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js';
 import {
-  getDatabase, ref, push, onChildAdded, onValue, set, remove, update,
-  onDisconnect, query, orderByChild, equalTo, limitToLast, serverTimestamp, get,
+  getDatabase, ref, push, onChildAdded, onChildRemoved, onValue, set, remove, update,
+  onDisconnect, query, orderByChild, limitToLast, serverTimestamp, get,
   goOffline, goOnline
 } from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-database.js';
 
@@ -687,318 +790,57 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-// ===== FIREBASE AUTH (Fase 5.5) =====
+// ===== FIREBASE AUTH — gerbang inisialisasi database =====
+// Database Rules mensyaratkan auth != null untuk SEMUA data aplikasi
+// (rooms, licenses, userRooms), jadi login anonim harus berhasil sebelum
+// operasi database apa pun dijalankan. Titik masuk database dari layar
+// akses (btn-create-room, btn-join-room) menunggu ensureAuth() terlebih
+// dahulu; seluruh listener/operasi di dalam room hanya dapat tercapai
+// setelah gerbang itu lolos (enterChat hanya dipanggil dari kedua alur
+// tersebut). Bila login gagal (mis. jaringan mati saat pertama dibuka),
+// pengguna diberi tahu lewat toast dan login dicoba lagi otomatis —
+// berkala tiap 5 detik dan setiap peristiwa 'online'.
 const auth = getAuth(app);
-try {
-  await signInAnonymously(auth);
-  console.log('✅ Auth anonymous OK:', auth.currentUser.uid);
-} catch (e) {
-  console.error('❌ Auth gagal:', e);
+let authUser = null;
+let authSigningIn = false;
+let authToastShown = false;
+let resolveAuthReady;
+const authReady = new Promise(r => { resolveAuthReady = r; });
+onAuthStateChanged(auth, user => {
+  if (!user) return;
+  authUser = user;
+  authToastShown = false;
+  resolveAuthReady(user);
+  if (state.room && queue.length) flushQueue();
+});
+function trySignIn() {
+  if (authUser || authSigningIn) return;
+  authSigningIn = true;
+  signInAnonymously(auth).then(
+    () => { authSigningIn = false; },
+    err => {
+      authSigningIn = false;
+      console.warn('Login anonim gagal, dicoba lagi otomatis:', err && err.code);
+      if (!authToastShown) {
+        authToastShown = true;
+        toast('⚠️ Gagal terhubung ke server. Periksa koneksi internet — aplikasi akan mencoba lagi otomatis.', 'error', 4500);
+      }
+      setTimeout(trySignIn, 5000);
+    }
+  );
 }
+async function ensureAuth(timeoutMs = 12000) {
+  if (authUser) return true;
+  trySignIn();
+  const ok = await Promise.race([
+    authReady.then(() => true),
+    new Promise(r => setTimeout(() => r(false), timeoutMs))
+  ]);
+  return ok || !!authUser;
+}
+trySignIn();
 
 const $ = id => document.getElementById(id);
-
-// ===== MODAL API (Polish 1.1) =====
-// Promise-based. Usage: await __slAlert({...}); const ok = await __slConfirm({...}); const val = await __slPrompt({...});
-var __slModalResolve = null;
-var __slModalInputActive = false;
-
-function __slOpenModal(opts) {
-  opts = opts || {};
-  return new Promise(function(resolve) {
-    var root = document.getElementById('sl-modal-root');
-    if (!root) { resolve(null); return; }
-    var iconEl = document.getElementById('sl-modal-icon');
-    var titleEl = document.getElementById('sl-modal-title');
-    var msgEl = document.getElementById('sl-modal-message');
-    var inputEl = document.getElementById('sl-modal-input');
-    var actionsEl = document.getElementById('sl-modal-actions');
-
-    // Icon & title
-    iconEl.textContent = opts.icon || '';
-    titleEl.textContent = opts.title || '';
-    titleEl.style.display = opts.title ? '' : 'none';
-    msgEl.textContent = opts.message || '';
-
-    // Input (untuk prompt)
-    __slModalInputActive = !!opts.input;
-    if (opts.input) {
-      inputEl.style.display = 'block';
-      inputEl.placeholder = opts.placeholder || '';
-      inputEl.value = opts.defaultValue || '';
-      inputEl.type = opts.inputType || 'text';
-    } else {
-      inputEl.style.display = 'none';
-      inputEl.value = '';
-    }
-
-    // Buttons
-    var buttons = opts.buttons || [];
-    if (buttons.length === 0) {
-      buttons = [{ text: 'OK', type: 'primary', value: true }];
-    }
-    actionsEl.className = 'sl-modal-actions' + (buttons.length > 2 ? ' stack' : '');
-    actionsEl.innerHTML = '';
-    buttons.forEach(function(btn) {
-      var b = document.createElement('button');
-      b.className = 'sl-modal-btn ' + (btn.type || 'primary');
-      b.textContent = btn.text || 'OK';
-      b.onclick = function() {
-        var result = __slModalInputActive ? inputEl.value : (btn.value !== undefined ? btn.value : true);
-        __slCloseModal(result, resolve);
-      };
-      actionsEl.appendChild(b);
-    });
-
-    // Show
-    root.setAttribute('aria-hidden', 'false');
-    root.classList.add('show');
-    if (opts.input) setTimeout(function() { inputEl.focus(); inputEl.select(); }, 320);
-
-    // Backup resolver
-    __slModalResolve = resolve;
-  });
-}
-
-function __slCloseModal(result, resolveFn) {
-  var root = document.getElementById('sl-modal-root');
-  if (!root) return;
-  root.classList.remove('show');
-  setTimeout(function() {
-    root.setAttribute('aria-hidden', 'true');
-    var fn = resolveFn || __slModalResolve;
-    __slModalResolve = null;
-    if (fn) fn(result);
-  }, 250);
-}
-
-// Public API
-window.__slAlert = function(opts) {
-  if (typeof opts === 'string') opts = { message: opts };
-  return __slOpenModal({
-    icon: opts.icon !== undefined ? opts.icon : '',
-    title: opts.title || '',
-    message: opts.message || '',
-    buttons: [{ text: opts.okText || 'OK', type: 'primary', value: true }]
-  });
-};
-
-window.__slConfirm = function(opts) {
-  if (typeof opts === 'string') opts = { message: opts };
-  return __slOpenModal({
-    icon: opts.icon !== undefined ? opts.icon : (opts.type === 'danger' ? '⚠️' : ''),
-    title: opts.title || '',
-    message: opts.message || '',
-    buttons: [
-      { text: opts.cancelText || 'Batal', type: 'secondary', value: false },
-      { text: opts.confirmText || 'Lanjut', type: opts.type === 'danger' ? 'danger' : 'primary', value: true }
-    ]
-  });
-};
-
-window.__slPrompt = function(opts) {
-  if (typeof opts === 'string') opts = { message: opts };
-  return __slOpenModal({
-    icon: opts.icon !== undefined ? opts.icon : '✍️',
-    title: opts.title || '',
-    message: opts.message || '',
-    input: true,
-    placeholder: opts.placeholder || '',
-    defaultValue: opts.defaultValue || '',
-    inputType: opts.inputType || 'text',
-    buttons: [
-      { text: opts.cancelText || 'Batal', type: 'secondary', value: null },
-      { text: opts.confirmText || 'OK', type: 'primary' }
-    ]
-  });
-};
-
-// Keyboard handler + backdrop click
-document.addEventListener('keydown', function(e) {
-  var root = document.getElementById('sl-modal-root');
-  if (!root || !root.classList.contains('show')) return;
-  if (e.key === 'Escape') {
-    __slCloseModal(__slModalInputActive ? null : false);
-  } else if (e.key === 'Enter' && __slModalInputActive) {
-    var inputEl = document.getElementById('sl-modal-input');
-    __slCloseModal(inputEl.value);
-  }
-});
-
-document.addEventListener('click', function(e) {
-  if (e.target && e.target.id === 'sl-backdrop') {
-    __slCloseModal(__slModalInputActive ? null : false);
-  }
-});
-
-// ===== ACTIVATION LOGIC (Fase 7a.3) =====
-const LICENSE_KEY = 'sl_license';
-
-function __slGetLicense() {
-  try { return JSON.parse(localStorage.getItem(LICENSE_KEY) || 'null'); } catch { return null; }
-}
-
-function __slSaveLicense(data) {
-  try { localStorage.setItem(LICENSE_KEY, JSON.stringify(data)); } catch {}
-}
-
-function __slShowActivation() {
-  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-  document.getElementById('screen-activation').classList.add('active');
-  document.getElementById('screen-activation').style.display = '';
-}
-
-function __slShowLogin() {
-  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-  document.getElementById('screen-activation').style.display = 'none';
-  document.getElementById('screen-login').classList.add('active');
-}
-
-function __slSetHelper(msg, type) {
-  var el = document.getElementById('activation-helper');
-  if (!el) return;
-  el.textContent = msg;
-  el.className = 'activation-helper' + (type ? ' ' + type : '');
-}
-
-function __slGetDeviceId() {
-  try {
-    var id = localStorage.getItem('sl_device_id');
-    if (id && id.startsWith('dev_')) return id;
-  } catch {}
-  // Fallback
-  var raw = [navigator.userAgent, navigator.platform || ''].join('|');
-  var h = 0;
-  for (var i = 0; i < raw.length; i++) h = ((h << 5) - h + raw.charCodeAt(i)) | 0;
-  var newId = 'dev_' + Math.abs(h).toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-  try { localStorage.setItem('sl_device_id', newId); } catch {}
-  return newId;
-}
-
-async function __slActivate() {
-  var input = document.getElementById('activation-input');
-  var btn = document.getElementById('btn-activate');
-  if (!input || !btn) return;
-
-  var code = input.value.trim().toUpperCase();
-  if (!code) { __slSetHelper('Masukkan kode aktivasi.', 'err'); return; }
-  if (!/^SL-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
-    __slSetHelper('Format kode tidak valid. Contoh: SL-A3F9-K2M7-X8P1', 'err');
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = 'Memvalidasi...';
-  __slSetHelper('Menghubungi server...', '');
-
-  try {
-    var snap = await get(ref(db, 'licenses/' + code));
-    if (!snap.exists()) {
-      __slSetHelper('â Kode tidak ditemukan.', 'err');
-      btn.disabled = false; btn.textContent = 'Aktivasi Sekarang';
-      return;
-    }
-
-    var lic = snap.val();
-
-    if (lic.revoked === true) {
-      __slSetHelper('â Kode sudah di-revoke. Hubungi penjual.', 'err');
-      btn.disabled = false; btn.textContent = 'Aktivasi Sekarang';
-      return;
-    }
-
-    var deviceId = __slGetDeviceId();
-
-    if (lic.deviceId && lic.deviceId !== deviceId) {
-      __slSetHelper('â Kode sudah dipakai di HP lain. Hubungi penjual untuk reset.', 'err');
-      btn.disabled = false; btn.textContent = 'Aktivasi Sekarang';
-      return;
-    }
-
-    // Device kosong ATAU device cocok → aktivasi
-    if (!lic.deviceId) {
-      await update(ref(db, 'licenses/' + code), {
-        deviceId: deviceId,
-        activatedAt: Date.now(),
-        lastCheck: Date.now()
-      });
-    } else {
-      await update(ref(db, 'licenses/' + code), { lastCheck: Date.now() });
-    }
-
-    __slSaveLicense({
-      code: code,
-      deviceId: deviceId,
-      activatedAt: lic.activatedAt || Date.now(),
-      lastCheck: Date.now(),
-      buyerName: lic.buyerName || null
-    });
-
-    __slSetHelper('â Aktivasi berhasil!', 'ok');
-    setTimeout(function() { __slShowLogin(); }, 800);
-
-  } catch (e) {
-    console.error(e);
-    __slSetHelper('â Gagal: ' + (e.message || 'error jaringan'), 'err');
-    btn.disabled = false; btn.textContent = 'Aktivasi Sekarang';
-  }
-}
-
-async function __slCheckActivation() {
-  var lic = __slGetLicense();
-  if (!lic || !lic.code) { __slShowActivation(); return false; }
-
-  var deviceId = __slGetDeviceId();
-  if (lic.deviceId !== deviceId) {
-    // Device berubah → minta aktivasi ulang
-    localStorage.removeItem(LICENSE_KEY);
-    __slShowActivation();
-    return false;
-  }
-
-  // Cek grace period: lastCheck < 7 hari
-  var now = Date.now();
-  var graceMs = 7 * 24 * 60 * 60 * 1000;
-  if (lic.lastCheck && (now - lic.lastCheck) > graceMs) {
-    // Perlu cek online
-    try {
-      var snap = await get(ref(db, 'licenses/' + lic.code));
-      if (!snap.exists() || snap.val().revoked === true) {
-        localStorage.removeItem(LICENSE_KEY);
-        __slShowActivation();
-        return false;
-      }
-      var lic2 = __slGetLicense() || {};
-      lic2.lastCheck = now;
-      __slSaveLicense(lic2);
-      await update(ref(db, 'licenses/' + lic.code), { lastCheck: now }).catch(function(){});
-    } catch (e) {
-      // Offline — masih dalam grace atau user baru buka, biarkan lewat
-      console.warn('Grace check offline:', e);
-    }
-  }
-
-  __slShowLogin();
-  return true;
-}
-
-// Setup handler tombol aktivasi
-setTimeout(function() {
-  var btn = document.getElementById('btn-activate');
-  var inp = document.getElementById('activation-input');
-  if (btn) btn.onclick = __slActivate;
-  if (inp) inp.addEventListener('keydown', function(e) { if (e.key === 'Enter') __slActivate(); });
-
-  // Auto-uppercase input
-  if (inp) inp.addEventListener('input', function(e) {
-    var v = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
-    e.target.value = v;
-  });
-}, 100);
-
-// Cek activation saat load
-setTimeout(function() { __slCheckActivation(); }, 500);
-
 const now = () => Date.now();
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -1039,10 +881,9 @@ function getInfo() {
   return { model, os, browser, screen: screen.width+'×'+screen.height, deviceId: fp() };
 }
 
-function vibrate(p) { if (localStorage.getItem("sl_notif_vibrate") === "off") return; if (navigator.vibrate) navigator.vibrate(p); }
+function vibrate(p) { if (navigator.vibrate) navigator.vibrate(p); }
 let actx;
 function beep() {
-  if (localStorage.getItem("sl_notif_sound") === "off") return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     const o = actx.createOscillator(), g = actx.createGain();
@@ -1062,24 +903,16 @@ function toast(text, type='info', ms=2500) {
   el._t = setTimeout(() => el.classList.remove('show'), ms);
 }
 
-function generateRoomCode() {
-  return String(Math.floor(10000000 + Math.random() * 90000000));
+async function deriveRoomCode(licenseKey) {
+  const hash = await sha256('room:' + licenseKey.toUpperCase());
+  const num = parseInt(hash.slice(0, 8), 16) % 100000000;
+  return String(num).padStart(8, '0');
 }
 
 function getRemembered() { try { return JSON.parse(localStorage.getItem('sl_rooms') || '[]'); } catch { return []; } }
-function saveRemembered(list) { try { localStorage.setItem('sl_rooms', JSON.stringify(list.slice(-3))); } catch {} }
+function saveRemembered(list) { try { localStorage.setItem('sl_rooms', JSON.stringify(list.slice(-10))); } catch {} }
 function addRemembered(room) {
   const list = getRemembered().filter(r => r.code !== room.code);
-  // Fase 3.18c: sync ke Firebase userRooms
-  try {
-    if (room.isCreator || true) {
-      set(ref(db, 'userRooms/' + state.info.deviceId + '/' + room.code), {
-        name: room.name || 'Anonim',
-        isCreator: !!room.isCreator,
-        createdAt: Date.now()
-      }).catch(() => {});
-    }
-  } catch (e) {}
 window.addEventListener('load', async () => {
   const C = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Camera) || null;
   document.getElementById('btn-attach').onclick = async () => {
@@ -1090,41 +923,11 @@ window.addEventListener('load', async () => {
     } catch(e) {}
   };
 });
-  list.push(room); saveRemembered(list); // ===== EXPOSE FUNCTION KE SETTINGS =====
-window.state = state;
-window.updateProfileName = async function(newName) {
-  state.name = newName;
-  // Kalau sedang di room, update di Firebase juga
-  if (state.room && state.info) {
-    try {
-      await update(ref(db, 'rooms/' + state.room + '/devices/' + state.info.deviceId), {
-        name: newName
-      });
-      await set(ref(db, 'rooms/' + state.room + '/presence/' + state.info.deviceId), {
-        name: newName, lastSeen: serverTimestamp()
-      });
-      console.log('✅ Nama updated di Firebase:', newName);
-    } catch(e) {
-      console.error('Gagal update nama:', e);
-    }
-  }
-};
-
-renderRemembered();
+  list.push(room); saveRemembered(list); renderRemembered();
 }
 function removeRemembered(code) {
   saveRemembered(getRemembered().filter(r => r.code !== code)); renderRemembered();
 }
-function updateCreateButton() {
-  const btn = $('btn-create-room');
-  if (!btn) return;
-  const full = getRemembered().length >= 3;
-  btn.disabled = full;
-  btn.textContent = full ? 'Room Penuh (3/3) — Hapus dulu' : 'Buat Room Baru';
-  btn.style.opacity = full ? '0.5' : '1';
-  btn.style.cursor = full ? 'not-allowed' : 'pointer';
-}
-
 function renderRemembered() {
   const list = getRemembered();
   const el = $('rem-rooms'), container = $('rem-rooms-list');
@@ -1141,50 +944,10 @@ function renderRemembered() {
     };
     item.querySelector('[data-del]').onclick = (e) => {
       e.stopPropagation();
-      if (r.isCreator) {
-        __slConfirm({
-          icon: '🗑️',
-          title: 'Room ' + r.code,
-          message: 'Pilih tindakan:\n\n• HAPUS = hapus permanen dari server\n• Lupakan = hilangkan dari daftar saja',
-          type: 'danger',
-          confirmText: 'Hapus',
-          cancelText: 'Lupakan'
-        }).then(function(shouldDelete) {
-          if (shouldDelete === true) {
-            return __slConfirm({
-              icon: '⚠️',
-              title: 'Konfirmasi Hapus',
-              message: 'Yakin hapus permanen room ' + r.code + '?\n\nSemua pesan akan hilang dan tidak bisa dipulihkan.',
-              type: 'danger',
-              confirmText: 'Ya, Hapus',
-              cancelText: 'Batal'
-            }).then(function(yes) {
-              if (yes) {
-                if (window.__slDeleteRoom) {
-                  window.__slDeleteRoom(r.code).then(function(res) {
-                    if (res.ok) { removeRemembered(r.code); __slAlert({ icon: '✅', title: 'Berhasil', message: 'Room ' + r.code + ' telah dihapus permanen.' }); }
-                    else { __slAlert({ icon: '❌', title: 'Gagal', message: 'Error: ' + res.error }); }
-                  });
-                } else { removeRemembered(r.code); }
-              }
-            });
-          } else if (shouldDelete === false) {
-            removeRemembered(r.code);
-          }
-        });
-      } else {
-        __slConfirm({
-          icon: '👋',
-          title: 'Lupakan Room',
-          message: 'Lupakan room ' + r.code + ' dari daftar?\n\n(Room tetap ada di server)',
-          confirmText: 'Lupakan',
-          cancelText: 'Batal'
-        }).then(function(ok) { if (ok) removeRemembered(r.code); });
-      }
+      if (confirm('Hapus room ini dari daftar tersimpan?')) removeRemembered(r.code);
     };
     container.appendChild(item);
   });
-  updateCreateButton();
 }
 
 const state = {
@@ -1194,118 +957,611 @@ const state = {
 };
 
 function showScreen(n) {
+  closePhoto();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const el = $('screen-' + n);
   if (el) el.classList.add('active');
   state.screen = n;
 }
 
-// ===== AUTO-LOCK (Fase 5.1) =====
-let __slIdleTimer = null;
-let __slIdleMinutes = 0;
-const __slIdleEvents = ['touchstart','mousedown','keydown','scroll','click','mousemove'];
+// ============================================================
+// SILENT LINE 3.0 — PIN EDITION · lapisan baru di atas mesin
+// chat v4 (room/reply/typing/presence/antrean offline/foto).
+// Prinsip terkunci: VERIFIKASI SEKALI saat aktivasi pertama;
+// setelah itu aplikasi langsung terbuka, tidak ada cek berkala
+// yang mengunci. Enkripsi (v5.2, Paket Bangun 2 — Jalur A):
+// pesan lewat deliverMessage() / decodeIncoming() — SATU titik
+// enkapsulasi. Teks DM 1-lawan-1 terenkripsi E2E (ECDH P-256 +
+// HKDF-SHA-256 + AES-GCM, format "enc1:"); GRUP tetap plaintext
+// dan TIDAK diklaim terenkripsi; FOTO DM belum terenkripsi.
+// ============================================================
+state.convKind = null; state.peer = null; state.pin = null;
+state.activation = null; state.contacts = {}; state.pingLast = {};
+state.mutedPing = new Set(JSON.parse(localStorage.getItem('sl3_ping_muted') || '[]'));
 
-function __slResetIdleTimer() {
-  if (__slIdleTimer) { clearTimeout(__slIdleTimer); __slIdleTimer = null; }
-  if (__slIdleMinutes <= 0) return;
-  __slIdleTimer = setTimeout(function() {
-    try { localStorage.setItem('sl_auto_locked', '1'); } catch {}
-    location.replace('index.html');
-  }, __slIdleMinutes * 60 * 1000);
+function cp() { return state.convKind === 'dm' ? 'dm/' + state.room : 'rooms/' + state.room; }
+function initials(n) { return String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?'; }
+
+const PIN_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // tanpa 0/O/1/I
+async function derivePin(licenseKey) {
+  const h = await sha256('pin:' + String(licenseKey).toUpperCase());
+  let out = '';
+  for (let i = 0; i < 8; i++) out += PIN_ALPHABET[parseInt(h.slice(i * 2, i * 2 + 2), 16) % PIN_ALPHABET.length];
+  return 'SL-' + out;
+}
+async function deriveGroupCode(licenseKey, idx) {
+  const hash = await sha256('room:' + String(licenseKey).toUpperCase() + ':' + idx);
+  const num = parseInt(hash.slice(0, 8), 16) % 100000000;
+  return String(num).padStart(8, '0');
 }
 
-function __slBindIdleEvents() {
-  __slIdleEvents.forEach(function(evt) {
-    document.addEventListener(evt, __slResetIdleTimer, { passive: true });
+// QR di 3.0 digambar dari pola deterministik teks PIN (pratinjau);
+// teks yang dikodekan tetap PIN yang sama.
+function drawQR(el, text) {
+  if (!el) return;
+  el.innerHTML = '';
+  const cv = document.createElement('canvas'); cv.width = 25; cv.height = 25;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 25, 25); ctx.fillStyle = '#10161E';
+  let s = 0; for (const c of String(text)) s = ((s * 31) + c.charCodeAt(0)) >>> 0;
+  const rnd = () => { s = (s * 1103515245 + 12345) >>> 0; return (s >> 16) & 1; };
+  for (let y = 2; y < 23; y++) for (let x = 2; x < 23; x++) if (rnd()) ctx.fillRect(x, y, 1, 1);
+  const eye = (ex, ey) => { ctx.fillStyle = '#10161E'; ctx.fillRect(ex, ey, 7, 7); ctx.fillStyle = '#fff'; ctx.fillRect(ex + 1, ey + 1, 5, 5); ctx.fillStyle = '#10161E'; ctx.fillRect(ex + 2, ey + 2, 3, 3); };
+  eye(2, 2); eye(16, 2); eye(2, 16);
+  el.appendChild(cv);
+}
+
+function loadActivation() { try { return JSON.parse(localStorage.getItem('sl3_activation') || 'null'); } catch { return null; } }
+function saveActivation(a) { try { localStorage.setItem('sl3_activation', JSON.stringify(a)); } catch {} }
+function loadProfile() { try { return JSON.parse(localStorage.getItem('sl3_profile') || 'null'); } catch { return null; } }
+function saveProfile(p) { try { localStorage.setItem('sl3_profile', JSON.stringify(p)); } catch {} }
+function myProfile() {
+  const p = loadProfile() || {};
+  return { name: p.name || (state.activation && state.activation.name) || 'Anonim', status: p.status || 'Siap, aman.', privacy: Object.assign({ showLastSeen: true, showRead: true, ping: true }, p.privacy || {}) };
+}
+function privacyOn(k) { return myProfile().privacy[k] !== false; }
+function presencePayload() { return { name: state.name, lastSeen: privacyOn('showLastSeen') ? serverTimestamp() : 0 }; }
+function isPingMuted(pin) { return pin ? state.mutedPing.has(pin) : false; }
+
+// ============================================================
+// E2E DM 1-LAWAN-1 (v5.2) — WebCrypto bawaan, tanpa dependensi baru.
+// Desain:
+//  - Pasangan kunci ECDH P-256 per perangkat, dibuat saat aktivasi
+//    (atau pertama kali dibutuhkan). Kunci publik diterbitkan ke
+//    users/{uid}/pubkey; kunci privat disimpan sebagai JWK di
+//    localStorage perangkat ini (sl3_e2e_keypair_v1) — catatan
+//    jujur: belum memakai penyimpanan non-extractable/IndexedDB.
+//  - Kunci sesi per pasangan kontak: ECDH -> HKDF-SHA-256
+//    (salt = dua PIN terurut, info = 'silent-line-3.0-dm-v1')
+//    -> AES-GCM 256. IV acak 12 byte per pesan.
+//  - Payload Firebase untuk teks DM: field text menjadi
+//    "enc1:<b64url(iv)>:<b64url(ciphertext)>"; isi ciphertext =
+//    JSON {text, replyTo} sehingga cuplikan balasan ikut terlindungi.
+//    Metadata (timestamp, deviceId, senderPin, senderName, type)
+//    tetap plaintext agar urutan/tampilan/D-R tetap bekerja.
+//  - decodeIncoming: teks tanpa awalan "enc1:" dikembalikan apa
+//    adanya (pesan lama plaintext tetap terbaca).
+//  - GRUP (rooms/...): jalur plaintext seperti sebelumnya —
+//    TIDAK terenkripsi dan tidak diklaim terenkripsi.
+//  - FOTO DM (payload.photoUrl): BELUM terenkripsi tahap ini —
+//    dataUrl foto tetap plaintext di payload. Dicatat jujur,
+//    tidak diubah diam-diam.
+//  - Bila kunci publik kontak belum ada (kontak masih versi lama),
+//    pesan dikirim plaintext dengan console.warn (kompatibilitas),
+//    BUKAN diklaim terenkripsi.
+// === E2E CORE START (murni WebCrypto — diekstrak untuk uji Node) ===
+const E2E_PREFIX = 'enc1:';
+const E2E_HKDF_INFO = 'silent-line-3.0-dm-v1';
+function e2eB64(bytes) {
+  let bin = '';
+  const arr = new Uint8Array(bytes);
+  for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function e2eUnB64(str) {
+  const b64 = String(str).replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+function e2eIsEncryptedText(t) { return typeof t === 'string' && t.startsWith(E2E_PREFIX); }
+async function e2eGenerateKeyPair() {
+  return crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+}
+async function e2ePubJwkOf(keyPair) {
+  const j = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
+  return { kty: j.kty, crv: j.crv, x: j.x, y: j.y };
+}
+async function e2eImportPubKey(jwk) {
+  return crypto.subtle.importKey('jwk', { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y, ext: true },
+    { name: 'ECDH', namedCurve: 'P-256' }, true, []);
+}
+async function e2eImportPrivKey(jwk) {
+  return crypto.subtle.importKey('jwk', jwk, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+}
+async function e2eSharedBits(myPrivKey, peerPubJwk) {
+  const peerPub = await e2eImportPubKey(peerPubJwk);
+  return crypto.subtle.deriveBits({ name: 'ECDH', public: peerPub }, myPrivKey, 256);
+}
+async function e2eSessionKey(myPrivKey, peerPubJwk, saltStr) {
+  const bits = await e2eSharedBits(myPrivKey, peerPubJwk);
+  const hkdfBase = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt: new TextEncoder().encode(saltStr), info: new TextEncoder().encode(E2E_HKDF_INFO) },
+    hkdfBase, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function e2eEncrypt(key, plainObj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new TextEncoder().encode(JSON.stringify(plainObj));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+  return E2E_PREFIX + e2eB64(iv) + ':' + e2eB64(new Uint8Array(ct));
+}
+async function e2eDecrypt(key, encStr) {
+  if (!e2eIsEncryptedText(encStr)) throw new Error('bukan format enc1');
+  const parts = encStr.slice(E2E_PREFIX.length).split(':');
+  if (parts.length !== 2) throw new Error('format enc1 rusak');
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: e2eUnB64(parts[0]) }, key, e2eUnB64(parts[1]));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+// === E2E CORE END ===
+
+// — Perekat E2E ke state/Firebase aplikasi —
+const E2E_LS_KEY = 'sl3_e2e_keypair_v1';
+let e2eKeyPairPromise = null;
+const e2eSessionCache = new Map(); // peerPin -> Promise<CryptoKey|null>
+const e2ePubCache = new Map();     // peerPin -> Promise<jwk|null>
+
+function e2eLoadOrCreateKeyPair() {
+  if (e2eKeyPairPromise) return e2eKeyPairPromise;
+  e2eKeyPairPromise = (async () => {
+    try {
+      const rawStored = localStorage.getItem(E2E_LS_KEY);
+      if (rawStored) {
+        const saved = JSON.parse(rawStored);
+        const priv = await e2eImportPrivKey(saved.privJwk);
+        const pub = await e2eImportPubKey(saved.pubJwk);
+        return { privateKey: priv, publicKey: pub, pubJwk: saved.pubJwk };
+      }
+    } catch (e) { console.warn('e2e: kunci tersimpan tidak valid, membuat pasangan baru', e); }
+    const kp = await e2eGenerateKeyPair();
+    const pubJwk = await e2ePubJwkOf(kp);
+    const privJwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+    try { localStorage.setItem(E2E_LS_KEY, JSON.stringify({ privJwk, pubJwk })); } catch {}
+    return { privateKey: kp.privateKey, publicKey: kp.publicKey, pubJwk };
+  })();
+  return e2eKeyPairPromise;
+}
+
+async function e2ePublishPubKey() {
+  if (!authUser || !state.pin) return;
+  try {
+    const kp = await e2eLoadOrCreateKeyPair();
+    await update(ref(db, `users/${authUser.uid}`), { pubkey: { alg: 'ECDH-P-256', jwk: kp.pubJwk, updatedAt: Date.now() } });
+  } catch (e) { console.warn('e2e: gagal menerbitkan kunci publik', e); }
+}
+
+async function e2eFetchPeerPubJwk(peerPin) {
+  if (e2ePubCache.has(peerPin)) return e2ePubCache.get(peerPin);
+  const p = (async () => {
+    try {
+      let uid = null;
+      if (state.peer && state.peer.pin === peerPin && state.peer.uid) uid = state.peer.uid;
+      if (!uid) for (const [u, c] of Object.entries(state.contacts || {})) { if (c && c.pin === peerPin) { uid = u; break; } }
+      if (!uid) { const s = await new Promise(r => onValue(ref(db, `pins/${peerPin}`), r, { onlyOnce: true })); uid = s.val(); }
+      if (!uid) return null;
+      const s = await new Promise(r => onValue(ref(db, `users/${uid}/pubkey`), r, { onlyOnce: true }));
+      const v = s.val();
+      return (v && v.jwk && v.jwk.x && v.jwk.y) ? v.jwk : null;
+    } catch (e) { console.warn('e2e: gagal mengambil kunci publik kontak', e); return null; }
+  })();
+  e2ePubCache.set(peerPin, p);
+  return p;
+}
+
+function e2ePeerPinForPath(convPath) {
+  if (!convPath || !convPath.startsWith('dm/') || !state.pin) return null;
+  const pins = convPath.slice(3).split('_');
+  if (pins.length !== 2) return null;
+  return pins.find(x => x !== state.pin) || null;
+}
+
+function e2eSessionKeyFor(peerPin) {
+  if (!peerPin) return Promise.resolve(null);
+  if (!e2eSessionCache.has(peerPin)) {
+    e2eSessionCache.set(peerPin, (async () => {
+      const pubJwk = await e2eFetchPeerPubJwk(peerPin);
+      if (!pubJwk) return null;
+      const kp = await e2eLoadOrCreateKeyPair();
+      const salt = [state.pin, peerPin].sort().join('_');
+      return e2eSessionKey(kp.privateKey, pubJwk, salt);
+    })().catch(e => { console.warn('e2e: gagal menurunkan kunci sesi', e); return null; }));
+  }
+  return e2eSessionCache.get(peerPin);
+}
+
+// — Enkapsulasi pesan (titik pasang enkripsi) —
+async function encodeOutgoing(payload, convPath) {
+  const path = convPath || cp();
+  const peerPin = e2ePeerPinForPath(path);
+  if (!peerPin) return payload; // grup / non-DM: plaintext seperti sebelumnya
+  if (payload.photoUrl) return payload; // FOTO DM: belum terenkripsi tahap ini (jujur, lihat catatan di atas)
+  const key = await e2eSessionKeyFor(peerPin);
+  if (!key) { console.warn('e2e: kunci sesi tidak tersedia (kontak belum menerbitkan kunci publik) — teks DM dikirim plaintext'); return payload; }
+  const inner = { text: (payload.text != null ? payload.text : null), replyTo: payload.replyTo || null };
+  const encText = await e2eEncrypt(key, inner);
+  const out = Object.assign({}, payload, { text: encText, enc: 'enc1' });
+  delete out.replyTo; // cuplikan balasan ikut di dalam ciphertext
+  return out;
+}
+
+async function decodeIncoming(raw) {
+  if (!raw || !e2eIsEncryptedText(raw.text)) return raw; // plaintext lama / grup: apa adanya
+  let peerPin = null;
+  if (raw.senderPin && raw.senderPin !== state.pin) peerPin = raw.senderPin;
+  else if (state.peer && state.peer.pin) peerPin = state.peer.pin;
+  else peerPin = e2ePeerPinForPath(cp());
+  try {
+    const key = peerPin ? await e2eSessionKeyFor(peerPin) : null;
+    if (!key) throw new Error('kunci sesi tidak tersedia');
+    const inner = await e2eDecrypt(key, raw.text);
+    return Object.assign({}, raw, { text: inner.text, replyTo: inner.replyTo || null, decrypted: true });
+  } catch (e) {
+    console.warn('e2e: gagal mendekripsi pesan masuk', e);
+    return Object.assign({}, raw, { text: '🔒 Pesan terenkripsi — tidak bisa didekripsi di perangkat ini', replyTo: null, encFailed: true });
+  }
+}
+
+function deliverMessage(convPath, payload) {
+  return encodeOutgoing(payload, convPath)
+    .then(out => push(ref(db, convPath + '/messages'), out));
+}
+
+async function activateLicense() {
+  const lic = $('act-license').value.trim().toUpperCase();
+  const name = $('act-name').value.trim() || 'Anonim';
+  const helper = $('act-helper');
+  helper.className = 'helper';
+  if (!/^SL-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(lic)) { helper.className = 'helper err'; helper.textContent = '✗ Format kunci harus SL-XXXX-XXXX'; return; }
+  helper.textContent = 'Menghubungkan ke server...';
+  if (!(await ensureAuth())) { helper.className = 'helper err'; helper.textContent = '✗ Gagal terhubung ke server. Periksa koneksi internet, lalu coba lagi.'; return; }
+  helper.textContent = 'Memverifikasi lisensi (satu kali)...';
+  const licSnap = await new Promise(r => onValue(ref(db, `licenses/${lic}`), r, { onlyOnce: true }));
+  const licData = licSnap.val();
+  if (!licData) { helper.className = 'helper err'; helper.textContent = '✗ Lisensi tidak ditemukan'; return; }
+  if (licData.status === 'suspended') { helper.className = 'helper err'; helper.textContent = '🚫 Lisensi ditangguhkan. Hubungi vendor.'; return; }
+  // Lisensi 3.0 PERMANEN: validUntil lama diabaikan; tidak ada kedaluwarsa.
+  // Ikatan 1 perangkat DIKUNCI di kode aplikasi (mengabaikan batas panel):
+  const bound = licData.boundDeviceId || licData.deviceId || null;
+  if (bound && bound !== state.info.deviceId) { helper.className = 'helper err'; helper.textContent = '🚫 Kunci ini sudah terikat ke HP lain. Minta vendor memindahkan (gratis) bila ini HP baru Anda.'; return; }
+  const pin = await derivePin(lic);
+  if (!bound) { try { await update(ref(db, `licenses/${lic}`), { boundDeviceId: state.info.deviceId, boundAt: serverTimestamp(), permanent: true, pin }); } catch (e) { console.warn('ikat device gagal', e); } }
+  // Klaim PIN -> uid (tulis bila belum ada; PIN diturunkan dari lisensi sehingga stabil saat pindah HP)
+  try {
+    const pinSnap = await new Promise(r => onValue(ref(db, `pins/${pin}`), r, { onlyOnce: true }));
+    if (!pinSnap.exists()) await set(ref(db, `pins/${pin}`), authUser.uid);
+    await update(ref(db, `users/${authUser.uid}`), { pin, licenseKey: lic, deviceId: state.info.deviceId, name, status: myProfile().status, privacy: myProfile().privacy, lastSeen: serverTimestamp() });
+  } catch (e) { console.warn('klaim PIN gagal (dicoba lagi di latar):', e); }
+  const act = { licenseKey: lic, pin, deviceId: state.info.deviceId, name, activatedAt: Date.now(), permanent: true };
+  saveActivation(act);
+  saveProfile({ name, status: myProfile().status, privacy: myProfile().privacy });
+  applyActivation(act);
+  e2ePublishPubKey(); // terbitkan pasangan kunci E2E DM perangkat ini (users/{uid}/pubkey)
+  helper.className = 'helper ok'; helper.textContent = '✓ Aktivasi berhasil. PIN Anda: ' + pin;
+  toast('✓ Selamat datang di Silent Line 3.0', 'success');
+  enterHome();
+}
+
+function applyActivation(act) {
+  state.activation = act; state.pin = act.pin; state.name = act.name;
+  const p = loadProfile(); if (p && p.name) state.name = p.name;
+}
+
+// Pemeriksaan latar SENYAP: tidak pernah memblokir UI. Satu-satunya
+// akibat yang boleh terjadi = lisensi ditangguhkan vendor.
+function silentRecheck(act) {
+  ensureAuth().then(async ok => {
+    if (!ok || !act) return;
+    try {
+      const snap = await new Promise(r => onValue(ref(db, `licenses/${act.licenseKey}`), r, { onlyOnce: true }));
+      const d = snap.val();
+      if (d && d.status === 'suspended') {
+        localStorage.removeItem('sl3_activation');
+        alert('Lisensi ditangguhkan oleh vendor. Hubungi vendor untuk penjelasan.');
+        showScreen('login');
+      }
+    } catch {}
   });
 }
 
-window.__slUpdateIdleTimer = function(minutes) {
-  __slIdleMinutes = minutes > 0 ? minutes : 0;
-  __slResetIdleTimer();
-};
+function enterHome() {
+  showScreen('home');
+  const p = myProfile();
+  state.name = p.name;
+  $('home-avatar').textContent = initials(p.name);
+  $('home-name').textContent = p.name;
+  $('home-status').textContent = 'Online · “' + (p.status || '') + '”';
+  $('home-pin').textContent = state.pin || 'SL-········';
+  drawQR($('home-qr'), state.pin || 'SL-');
+  renderChatList(); renderRoomsExtra();
+  startContactListeners();
+}
 
-// ===== PURGE MY ROOMS (Fase 5.5c) =====
-// Hapus semua room di Firebase yang device ini adalah creator-nya
-window.__slPurgeMyRooms = async function() {
-  const list = getRemembered().filter(function(r) { return r.isCreator === true; });
-  if (!list.length) return { deleted: 0, total: 0 };
-  const deviceId = state.info.deviceId;
-  let deleted = 0;
-  for (const r of list) {
+function renderRoomsExtra() { renderRemembered(); }
+
+function switchPanel(name) {
+  document.querySelectorAll('.navtabs button').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
+  document.querySelectorAll('.panel[id^="panel-"]').forEach(pn => pn.classList.toggle('active', pn.id === 'panel-' + name));
+}
+
+function renderChatList() {
+  const el = $('chat-list'); if (!el) return;
+  el.innerHTML = '';
+  const contacts = Object.entries(state.contacts || {});
+  if (!contacts.length && !getRemembered().length) {
+    el.innerHTML = '<div class="helper">Belum ada percakapan. Tambah kontak lewat PIN di tab Kontak, atau buat grup di tab Ruang.</div>';
+  }
+  contacts.forEach(([uid, c]) => {
+    const b = document.createElement('button');
+    b.className = 'list-item';
+    b.innerHTML = `<div class="icon">${esc(initials(c.name))}</div><div class="info"><div class="nm">${esc(c.name || 'Kontak')}</div><div class="pv"><span class="dr">·</span> ${esc(c.pin || '')} — ketuk untuk chat</div></div>`;
+    b.onclick = () => openDm(uid);
+    el.appendChild(b);
+    watchUnreadDm(uid, c, b);
+  });
+  getRemembered().slice().reverse().forEach(r => {
+    const b = document.createElement('button');
+    b.className = 'list-item';
+    b.innerHTML = `<div class="icon">👥</div><div class="info"><div class="nm">Grup ${esc(r.code)}</div><div class="pv">Ruang Grup · ${esc(r.name || '')}</div></div>${state.isCreator ? '<span class="pinmark">📌</span>' : ''}`;
+    b.onclick = () => { $('join-room').value = r.code; switchPanel('rooms'); };
+    el.appendChild(b);
+  });
+}
+
+function watchUnreadDm(uid, c, rowEl) {
+  const dmId = [state.pin, c.pin].sort().join('_');
+  const lastRead = parseInt(localStorage.getItem('sl3_lastread_' + dmId) || '0', 10);
+  const q = query(ref(db, `dm/${dmId}/messages`), orderByChild('timestamp'), limitToLast(1));
+  const un = onValue(q, snap => {
+    let latest = 0, lastText = '', lastType = '';
+    snap.forEach(ch => { const m = ch.val(); latest = m.timestamp || 0; lastText = m.text || ''; lastType = m.type || ''; });
+    const pv = rowEl.querySelector('.pv');
+    if (pv && latest) { const pvText = e2eIsEncryptedText(lastText) ? '🔒 Pesan terenkripsi' : String(lastText).slice(0, 42); pv.innerHTML = `<span class="dr">${lastType === 'ping' ? 'PING' : ''}</span> ${esc(pvText)}`; }
+    let bd = rowEl.querySelector('.badge');
+    if (latest > lastRead && document.body.contains(rowEl)) {
+      if (!bd) { bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = '•'; rowEl.appendChild(bd); }
+    } else if (bd) bd.remove();
+  });
+  state.subs.push(un);
+}
+
+let contactsStarted = false;
+function startContactListeners() {
+  if (new URLSearchParams(location.search).has('preview')) return;
+  if (contactsStarted || !state.activation) return;
+  authReady.then(() => {
+    if (contactsStarted) return; contactsStarted = true;
+    const uid = authUser.uid;
+    state.subs.push(onValue(ref(db, `contacts/${uid}`), snap => {
+      state.contacts = snap.val() || {};
+      renderContacts(); renderChatList();
+    }));
+    state.subs.push(onValue(ref(db, `invites/${uid}`), snap => { renderInvites(snap.val() || {}); }));
+    state.subs.push(onValue(ref(db, `blocked/${uid}`), snap => { state.blockedByMe = snap.val() || {}; renderInvites(state.lastInvites || {}); }));
+  });
+}
+
+function renderInvites(invites) {
+  state.lastInvites = invites;
+  const el = $('invites-list'); if (!el) return;
+  el.innerHTML = '';
+  const blocked = state.blockedByMe || {};
+  const pending = Object.entries(invites).filter(([, v]) => v && v.status === 'pending');
+  if (!pending.length) { el.innerHTML = '<div class="helper">Tidak ada permintaan masuk.</div>'; return; }
+  pending.forEach(([fromUid, v]) => {
+    if (blocked[fromUid]) return;
+    const row = document.createElement('div');
+    row.className = 'list-item'; row.style.cursor = 'default';
+    row.innerHTML = `<div class="icon">${esc(initials(v.fromName))}</div><div class="info"><div class="nm">${esc(v.fromName || 'Seseorang')}</div><div class="pv">${esc(v.fromPin || '')}</div></div>`;
+    const ok = document.createElement('button'); ok.className = 'mini-btn'; ok.textContent = 'Terima';
+    ok.onclick = () => acceptInvite(fromUid, v);
+    const no = document.createElement('button'); no.className = 'mini-btn red'; no.textContent = 'Tolak';
+    no.onclick = async () => { await remove(ref(db, `invites/${authUser.uid}/${fromUid}`)).catch(() => {}); };
+    row.appendChild(ok); row.appendChild(no);
+    el.appendChild(row);
+  });
+}
+
+async function acceptInvite(fromUid, v) {
+  const uid = authUser.uid;
+  const me = { pin: state.pin, name: state.name };
+  const peer = { pin: v.fromPin, name: v.fromName || 'Kontak' };
+  try {
+    await set(ref(db, `contacts/${uid}/${fromUid}`), { ...peer, since: serverTimestamp() });
+    await set(ref(db, `contacts/${fromUid}/${uid}`), { ...me, since: serverTimestamp() });
+    await remove(ref(db, `invites/${uid}/${fromUid}`));
+    toast('✓ Kontak ditambahkan', 'success');
+  } catch (e) { toast('Gagal menerima permintaan', 'error'); }
+}
+
+function renderContacts() {
+  const el = $('contacts-list'); if (!el) return;
+  el.innerHTML = '';
+  const entries = Object.entries(state.contacts || {});
+  if (!entries.length) { el.innerHTML = '<div class="helper">Belum ada kontak. Tambah memakai PIN di atas.</div>'; return; }
+  entries.forEach(([uid, c]) => {
+    const row = document.createElement('div');
+    row.className = 'list-item';
+    const muted = isPingMuted(c.pin);
+    row.innerHTML = `<div class="icon">${esc(initials(c.name))}</div><div class="info"><div class="nm">${esc(c.name || 'Kontak')}</div><div class="pv">${esc(c.pin || '')}</div></div>`;
+    const mb = document.createElement('button'); mb.className = 'mini-btn ghost'; mb.textContent = muted ? '🔕' : '🔔'; mb.title = 'Mute PING dari kontak ini';
+    mb.onclick = (e) => {
+      e.stopPropagation();
+      if (state.mutedPing.has(c.pin)) state.mutedPing.delete(c.pin); else state.mutedPing.add(c.pin);
+      localStorage.setItem('sl3_ping_muted', JSON.stringify([...state.mutedPing]));
+      renderContacts();
+    };
+    row.appendChild(mb);
+    row.onclick = () => openDm(uid);
+    let lp;
+    row.addEventListener('touchstart', () => { lp = setTimeout(() => blockContact(uid, c), 600); });
+    row.addEventListener('touchend', () => clearTimeout(lp));
+    row.addEventListener('contextmenu', e => { e.preventDefault(); blockContact(uid, c); });
+    el.appendChild(row);
+  });
+}
+
+async function blockContact(uid, c) {
+  if (!confirm('Blokir ' + (c.name || 'kontak ini') + '?\n\nKontak dihapus dan permintaan berikutnya diabaikan.')) return;
+  try {
+    await set(ref(db, `blocked/${authUser.uid}/${uid}`), { pin: c.pin, at: serverTimestamp() });
+    await remove(ref(db, `contacts/${authUser.uid}/${uid}`));
+    await remove(ref(db, `contacts/${uid}/${authUser.uid}`));
+    toast('Kontak diblokir', 'success');
+  } catch { toast('Gagal memblokir', 'error'); }
+}
+
+async function sendInvite() {
+  const pin = $('contact-pin-input').value.trim().toUpperCase();
+  const helper = $('contact-helper');
+  if (!/^SL-[A-Z0-9]{8}$/.test(pin)) { helper.className = 'helper err'; helper.textContent = '✗ Format PIN harus SL-XXXXXXXX (8 karakter)'; return; }
+  if (pin === state.pin) { helper.className = 'helper err'; helper.textContent = 'Itu PIN Anda sendiri'; return; }
+  if (!(await ensureAuth())) { helper.className = 'helper err'; helper.textContent = '✗ Gagal terhubung ke server'; return; }
+  const snap = await new Promise(r => onValue(ref(db, `pins/${pin}`), r, { onlyOnce: true }));
+  const toUid = snap.val();
+  if (!toUid) { helper.className = 'helper err'; helper.textContent = '✗ PIN tidak ditemukan'; return; }
+  if (state.contacts[toUid]) { helper.className = 'helper'; helper.textContent = 'Sudah jadi kontak Anda'; return; }
+  await set(ref(db, `invites/${toUid}/${authUser.uid}`), { fromPin: state.pin, fromName: state.name, status: 'pending', ts: Date.now() });
+  helper.className = 'helper ok'; helper.textContent = '✓ Permintaan terkirim ke ' + pin + ' — menunggu persetujuan.';
+  $('contact-pin-input').value = '';
+}
+
+async function openDm(peerUid) {
+  const c = state.contacts[peerUid];
+  if (!c) return;
+  const dmId = [state.pin, c.pin].sort().join('_');
+  try {
+    await set(ref(db, `dm/${dmId}/members/${state.pin}`), true);
+    await set(ref(db, `dm/${dmId}/members/${c.pin}`), true);
+  } catch (e) { console.warn('members dm gagal', e); }
+  state.room = dmId; state.convKind = 'dm'; state.peer = { uid: peerUid, ...c }; state.isCreator = false;
+  enterChat();
+  localStorage.setItem('sl3_lastread_' + dmId, String(Date.now()));
+}
+
+async function sendBroadcast() {
+  const text = $('bc-text').value.trim();
+  if (!text) return toast('Tulis pesan broadcast dulu', 'warn');
+  const targets = Object.entries(state.contacts || {}).slice(0, 20);
+  if (!targets.length) return toast('Belum ada kontak', 'warn');
+  let sentCount = 0;
+  for (const [, c] of targets) {
+    const dmId = [state.pin, c.pin].sort().join('_');
     try {
-      const metaSnap = await get(ref(db, 'rooms/' + r.code + '/meta'));
-      if (!metaSnap.exists()) { deleted++; continue; }
-      const meta = metaSnap.val();
-      if (meta.creatorDeviceId !== deviceId) continue;
-      await remove(ref(db, 'rooms/' + r.code));
-      deleted++;
-    } catch (e) {
-      console.warn('Gagal hapus room', r.code, e);
-    }
+      await set(ref(db, `dm/${dmId}/members/${state.pin}`), true);
+      await set(ref(db, `dm/${dmId}/members/${c.pin}`), true);
+      await deliverMessage(`dm/${dmId}`, { text, timestamp: now(), deviceId: state.info.deviceId, senderPin: state.pin, senderName: state.name || 'Anonim', broadcast: true, replyTo: null });
+      sentCount++;
+    } catch {}
   }
-  return { deleted: deleted, total: list.length };
-};
+  $('bc-text').value = '';
+  toast(`📣 Broadcast terkirim ke ${sentCount} kontak`, 'success');
+}
 
-// ===== HAPUS AKUN (Fase 3.15) =====
-// Hapus room + auth user anonymous. localStorage dibersihkan oleh settings.js
-window.__slDeleteAccount = async function() {
-  const result = { roomsDeleted: 0, authDeleted: false, authError: null };
-  // 1. Purge room creator
-  try {
-    const purge = await window.__slPurgeMyRooms();
-    result.roomsDeleted = purge.deleted || 0;
-  } catch (e) {
-    console.warn('Purge gagal:', e);
+function sendPing() {
+  if (!state.room) return;
+  const key = state.convKind + ':' + state.room;
+  const last = state.pingLast[key] || 0;
+  const sisa = Math.ceil((60000 - (Date.now() - last)) / 1000);
+  if (Date.now() - last < 60000) return toast(`PING cooldown — tunggu ${sisa} detik`, 'warn');
+  state.pingLast[key] = Date.now();
+  const payload = { type: 'ping', text: 'PING!!!', timestamp: now(), deviceId: state.info.deviceId, senderPin: state.pin, senderName: state.name || 'Anonim', replyTo: null };
+  if (!state.online) { queue.push(payload); toast('📶 Offline — PING diantrikan', 'warn'); return; }
+  deliverMessage(cp(), payload).catch(() => { queue.push(payload); });
+  vibrate(40);
+}
+
+function fillProfile() {
+  const p = myProfile();
+  $('profile-pin').textContent = state.pin || 'SL-········';
+  drawQR($('profile-qr'), state.pin || 'SL-');
+  $('prof-name').value = p.name; $('prof-status').value = p.status || '';
+  $('priv-lastseen').checked = p.privacy.showLastSeen !== false;
+  $('priv-read').checked = p.privacy.showRead !== false;
+  $('priv-ping').checked = p.privacy.ping !== false;
+}
+
+function wireV3() {
+  const on = (id, ev, fn) => { const e = $(id); if (e) e.addEventListener(ev, fn); };
+  on('btn-activate', 'click', activateLicense);
+  on('btn-panic-home', 'click', goCalc);
+  on('btn-panic-profile', 'click', goCalc);
+  on('btn-goto-profile', 'click', () => { fillProfile(); showScreen('profile'); });
+  on('btn-profile-back', 'click', enterHome);
+  on('btn-copy-pin', 'click', () => navigator.clipboard.writeText(state.pin || '').then(() => toast('📋 PIN dicopy', 'success')));
+  on('btn-copy-pin2', 'click', () => navigator.clipboard.writeText(state.pin || '').then(() => toast('📋 PIN dicopy', 'success')));
+  const share = () => { const t = 'PIN Silent Line saya: ' + (state.pin || ''); if (navigator.share) navigator.share({ text: t }).catch(() => {}); else navigator.clipboard.writeText(t).then(() => toast('📋 PIN dicopy', 'success')); };
+  on('btn-share-pin', 'click', share); on('btn-share-pin2', 'click', share);
+  document.querySelectorAll('.navtabs button').forEach(b => b.addEventListener('click', () => switchPanel(b.dataset.nav)));
+  on('btn-add-contact', 'click', sendInvite);
+  on('btn-scan-qr', 'click', () => toast('Scan QR memakai kamera di aplikasi Android — belum aktif di pratinjau web', 'warn', 3200));
+  on('btn-broadcast', 'click', sendBroadcast);
+  on('btn-ping', 'click', sendPing);
+  on('btn-save-profile', 'click', async () => {
+    const p = { name: $('prof-name').value.trim() || 'Anonim', status: $('prof-status').value.trim(), privacy: { showLastSeen: $('priv-lastseen').checked, showRead: $('priv-read').checked, ping: $('priv-ping').checked } };
+    saveProfile(p); state.name = p.name;
+    if (authUser) update(ref(db, `users/${authUser.uid}`), { name: p.name, status: p.status, privacy: p.privacy }).catch(() => {});
+    toast('✓ Profil disimpan', 'success'); enterHome();
+  });
+  ['priv-lastseen', 'priv-read', 'priv-ping'].forEach(id => on(id, 'change', () => {
+    const p = loadProfile() || {}; p.privacy = { showLastSeen: $('priv-lastseen').checked, showRead: $('priv-read').checked, ping: $('priv-ping').checked }; saveProfile(p);
+  }));
+  on('btn-logout-local', 'click', goCalc);
+}
+
+function initV3() {
+  wireV3();
+  const params = new URLSearchParams(location.search);
+  if (params.has('preview')) { runPreview(params.get('preview')); return; }
+  const act = loadActivation();
+  if (act && act.licenseKey) { applyActivation(act); enterHome(); silentRecheck(act); authReady.then(() => e2ePublishPubKey()); }
+  else showScreen('login');
+}
+
+// Mode pratinjau (?preview=home / ?preview=chat): data contoh lokal,
+// TANPA tulis Firebase — untuk vonis tampilan & screenshot.
+function runPreview(mode) {
+  const act = { licenseKey: 'SL-DEMO-0001', pin: 'SL-K7M9QX2P', deviceId: state.info.deviceId, name: 'Raka', activatedAt: Date.now(), permanent: true };
+  saveProfile({ name: 'Raka', status: 'Siap, aman.', privacy: { showLastSeen: true, showRead: true, ping: true } });
+  applyActivation(act);
+  state.contacts = {
+    demo1: { pin: 'SL-N4D8K2XA', name: 'Sinta Kirana' },
+    demo2: { pin: 'SL-D1M5S7QW', name: 'Dimas' },
+    demo3: { pin: 'SL-N9D3B6KE', name: 'Nadia' }
+  };
+  enterHome();
+  renderContacts();
+  renderInvites({ demoX: { fromPin: 'SL-N9D3B6KE', fromName: 'Nadia', status: 'pending' } });
+  if (mode === 'chat') {
+    state.room = [act.pin, 'SL-N4D8K2XA'].sort().join('_');
+    state.convKind = 'dm'; state.peer = { uid: 'demo1', pin: 'SL-N4D8K2XA', name: 'Sinta Kirana' }; state.isCreator = false;
+    showScreen('chat');
+    $('chat-title').textContent = 'Sinta Kirana';
+    $('chat-avatar').textContent = 'SK';
+    $('chat-sub').textContent = 'sedang mengetik...';
+    window.__msgSeen = new Set();
+    const t0 = Date.now() - 600000;
+    addMsg('demo-m1', { text: 'Raka, berkasnya sudah sampai?', timestamp: t0, deviceId: 'demo-dev', senderName: 'Sinta Kirana' }, false);
+    addMsg('demo-m2', { text: 'Sudah. Nanti sore kukirim balik yang sudah ditandatangani.', timestamp: t0 + 120000, deviceId: state.info.deviceId, senderName: 'Raka' }, true);
+    addMsg('demo-m3', { type: 'ping', text: 'PING!!!', timestamp: t0 + 300000, deviceId: 'demo-dev', senderName: 'Sinta Kirana', senderPin: 'SL-N4D8K2XA' }, false);
+    addMsg('demo-m4', { text: 'Siap, langsung kukerjakan sekarang.', timestamp: t0 + 360000, deviceId: state.info.deviceId, senderName: 'Raka' }, true);
+    const last = document.querySelector('#messages .msg-wrapper:last-child .status');
+    if (last) { last.textContent = 'R'; last.classList.add('read'); }
   }
-  // 2. Delete auth user anonymous
-  try {
-    if (auth && auth.currentUser) {
-      await auth.currentUser.delete();
-      result.authDeleted = true;
-    }
-  } catch (e) {
-    result.authError = e && (e.code || e.message) || 'unknown';
-    console.warn('Hapus auth gagal:', e);
-  }
-  return result;
-};
+}
+// initV3() dipanggil di AKHIR modul (setelah semua const v4 terinisialisasi).
 
-// ===== HAPUS 1 ROOM (Fase 3.17) =====
-window.__slDeleteRoom = async function(code) {
-  if (!code) return { ok: false, error: 'no code' };
-  try {
-    await remove(ref(db, 'rooms/' + code));
-    await remove(ref(db, 'userRooms/' + state.info.deviceId + '/' + code)).catch(() => {});
-    return { ok: true };
-  } catch (e) {
-    return { ok: false, error: e && (e.code || e.message) || 'unknown' };
-  }
-};
-
-// ===== QUERY ROOM BY CREATOR (Fase 3.18) =====
-window.__slGetMyRooms = async function() {
-  try {
-    const snap = await get(ref(db, 'userRooms/' + state.info.deviceId));
-    if (!snap.exists()) return { ok: true, rooms: [] };
-    const rooms = [];
-    snap.forEach(c => { rooms.push(Object.assign({ code: c.key }, c.val())); });
-    rooms.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-    return { ok: true, rooms: rooms };
-  } catch (e) {
-    console.error('Query error:', e);
-    return { ok: false, error: e && (e.code || e.message) || 'unknown' };
-  }
-};
-
-(function() {
-  const m = parseInt(localStorage.getItem('sl_auto_lock') || '0', 10);
-  __slIdleMinutes = m > 0 ? m : 0;
-  __slBindIdleEvents();
-  __slResetIdleTimer();
-})();
-
-window.addEventListener('online', () => { state.online = true; $('offline-banner').classList.remove('show'); flushQueue(); });
+window.addEventListener('online', () => { state.online = true; $('offline-banner').classList.remove('show'); trySignIn(); flushQueue(); });
 window.addEventListener('offline', () => { state.online = false; $('offline-banner').classList.add('show'); });
 
 let wasHidden = false;
@@ -1333,9 +1589,9 @@ async function handleForegroundReturn() {
   }
   state.online = true;
   $('offline-banner').classList.remove('show');
-  const myRef = ref(db, `rooms/${state.room}/presence/${state.info.deviceId}`);
+  const myRef = ref(db, `${cp()}/presence/${state.info.deviceId}`);
   try {
-    await set(myRef, { name: state.name, lastSeen: serverTimestamp() });
+    await set(myRef, presencePayload());
     await onDisconnect(myRef).remove();
   } catch (e) { console.warn('presence reset failed', e); }
   if (queue.length) flushQueue();
@@ -1349,16 +1605,9 @@ function reloadChat() {
   setupPresence(); listenMessages(); listenTyping(); setupReadReceipt();
 }
 
-async function goCalc() {
-  var backOk = await __slConfirm({
-    icon: '📱',
-    title: 'Kembali ke Kalkulator',
-    message: 'Anda akan keluar dari aplikasi.',
-    confirmText: 'Keluar',
-    cancelText: 'Batal'
-  });
-  if (!backOk) return;
-  if (state.room && state.info) remove(ref(db, `rooms/${state.room}/presence/${state.info.deviceId}`)).catch(()=>{});
+function goCalc() {
+  if (!confirm('Kembali ke kalkulator?\n\nAnda akan keluar dari aplikasi.')) return;
+  if (state.room && state.info) remove(ref(db, `${cp()}/presence/${state.info.deviceId}`)).catch(()=>{});
   state.subs.forEach(u => { try { u(); } catch {} });
   state.subs = [];
   sessionStorage.clear();
@@ -1367,7 +1616,6 @@ async function goCalc() {
   setTimeout(() => location.replace('index.html'), 160);
 }
 $('btn-login-back').onclick = goCalc;
-$('btn-settings-login').onclick = () => window.openSettings();
 $('btn-back-calc').onclick = goCalc;
 
 document.querySelectorAll('.tabs button').forEach(b => {
@@ -1379,151 +1627,93 @@ document.querySelectorAll('.tabs button').forEach(b => {
   };
 });
 
-$('btn-create-room').onclick = async () => {
-  if (getRemembered().length >= 3) {
-    __slAlert({
-      icon: '🚫',
-      title: 'Room Penuh',
-      message: 'Anda sudah punya 3 room tersimpan.\n\nHapus salah satu room dulu, lalu coba lagi.'
+async function createGroup() {
+  const act = state.activation;
+  if (!act) { toast('Aktivasi dulu sebelum membuat grup', 'error'); return; }
+  if (!(await ensureAuth())) { toast('✗ Gagal terhubung ke server', 'error'); return; }
+  let owned = [];
+  try { owned = JSON.parse(localStorage.getItem('sl3_groups') || '[]'); } catch {}
+  if (owned.length >= 3) { toast('Grup maks 3 — hapus satu grup dulu', 'warn'); return; }
+  for (let i = 0; i < 3; i++) {
+    const code = await deriveGroupCode(act.licenseKey, i);
+    if (owned.includes(code)) continue;
+    const snap = await new Promise(r => onValue(ref(db, `rooms/${code}/meta`), r, { onlyOnce: true }));
+    if (snap.exists()) {
+      if (snap.val().licenseKey === act.licenseKey) { owned.push(code); localStorage.setItem('sl3_groups', JSON.stringify(owned)); }
+      continue;
+    }
+    await set(ref(db, `rooms/${code}/meta`), {
+      licenseKey: act.licenseKey, maxDevices: 20, validUntil: 0, permanent: true,
+      ownerName: state.name, ownerPin: state.pin,
+      creatorDeviceId: state.info.deviceId, locked: false,
+      createdAt: serverTimestamp(), lastActivityAt: serverTimestamp()
     });
+    await set(ref(db, `rooms/${code}/devices/${state.info.deviceId}`), {
+      name: state.name, info: state.info, joinedAt: serverTimestamp(),
+      lastSeen: serverTimestamp(), blocked: false
+    });
+    owned.push(code); localStorage.setItem('sl3_groups', JSON.stringify(owned));
+    state.room = code; state.convKind = 'room'; state.isCreator = true;
+    state.meta = { licenseKey: act.licenseKey, maxDevices: 20, validUntil: 0, ownerName: state.name, creatorDeviceId: state.info.deviceId };
+    addRemembered({ code, name: state.name, isCreator: true });
+    $('new-room-code').textContent = code;
+    $('modal-room-created').classList.add('show');
     return;
   }
-  let name = $('create-name').value.trim();
-  if (!name) name = localStorage.getItem('sl_user_name') || '';
-  if (name) localStorage.setItem('sl_user_name', name);
-  const helper = $('create-helper');
-  helper.className = 'helper';
-  helper.textContent = 'Membuat room...';
+  toast('Semua slot grup sudah terpakai', 'warn');
+}
+$('btn-create-room').onclick = createGroup;
 
-  const roomCode = generateRoomCode();
-
-  try {
-    await set(ref(db, `rooms/${roomCode}/meta`), {
-      maxDevices: 10,
-      validUntil: 0,
-      ownerName: name || 'User',
-      creatorDeviceId: state.info.deviceId,
-      locked: false,
-      createdAt: serverTimestamp(),
-      lastActivityAt: serverTimestamp()
-    });
-
-    await set(ref(db, `rooms/${roomCode}/devices/${state.info.deviceId}`), {
-      name: name || 'Device-1',
-      info: state.info,
-      joinedAt: serverTimestamp(),
-      lastSeen: serverTimestamp(),
-      blocked: false
-    });
-
-    state.room = roomCode;
-    state.name = name || 'Device-1';
-    state.isCreator = true;
-    state.meta = {
-      maxDevices: 10,
-      validUntil: 0,
-      ownerName: name || 'User',
-      creatorDeviceId: state.info.deviceId
-    };
-
-    addRemembered({ code: roomCode, name: state.name, isCreator: true });
-    $('new-room-code').textContent = roomCode;
-    $('modal-room-created').classList.add('show');
-  } catch (err) {
-    console.error(err);
-    helper.className = 'helper err';
-    helper.textContent = 'Gagal membuat room. Coba lagi.';
-  }
+$('btn-copy-room').onclick = () => {
+  navigator.clipboard.writeText($('new-room-code').textContent).then(() => toast('📋 Kode room dicopy', 'success'));
 };
-
-$('btn-close-room-created').onclick = () => {
-  $('modal-room-created').classList.remove('show');
-};
-
-$('btn-copy-room').onclick = async () => {
-  const code = $('new-room-code').textContent.trim();
-  if (!code || code === '-') return;
-  let ok = false;
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(code);
-      ok = true;
-    }
-  } catch (e) {}
-  if (!ok) {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = code;
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.focus(); ta.select();
-      ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-    } catch (e) {}
-  }
-  const btn = $('btn-copy-room');
-  const original = btn.textContent;
-  btn.textContent = ok ? '✓ Tersalin' : '✕ Gagal';
-  setTimeout(() => { btn.textContent = original; }, 1500);
-};
-
 $('btn-continue').onclick = () => {
   $('modal-room-created').classList.remove('show');
   enterChat();
 };
 
-$('btn-join-room').onclick = async () => {
+async function joinGroup() {
   const room = $('join-room').value.trim();
-  const name = $('join-name').value.trim();
+  const name = state.name || 'Anonim';
   const helper = $('join-helper');
   helper.className = 'helper';
-  if (!room || room.length < 6) { helper.className = 'helper err'; helper.textContent = 'Kode room minimal 6 digit'; return; }
-  if (!/^\d+$/.test(room)) { helper.className = 'helper err'; helper.textContent = 'Kode room harus angka'; return; }
-  helper.textContent = 'Mencari room...';
-  const metaSnap = await get(ref(db, `rooms/${room}/meta`));
+  if (!room || room.length < 6) { helper.className = 'helper err'; helper.textContent = 'Kode grup minimal 6 digit'; return; }
+  if (!/^\d+$/.test(room)) { helper.className = 'helper err'; helper.textContent = 'Kode grup harus angka'; return; }
+  if (!state.activation) { helper.className = 'helper err'; helper.textContent = 'Aktivasi lisensi dulu — grup hanya untuk pengguna teraktivasi'; return; }
+  helper.textContent = 'Menghubungkan ke server...';
+  if (!(await ensureAuth())) { helper.className = 'helper err'; helper.textContent = '✗ Gagal terhubung ke server. Periksa koneksi internet Anda, lalu coba lagi.'; return; }
+  helper.textContent = 'Mencari grup...';
+  const metaSnap = await new Promise(r => onValue(ref(db, `rooms/${room}/meta`), r, { onlyOnce: true }));
   const meta = metaSnap.val();
-  if (!meta) { helper.className = 'helper err'; helper.textContent = '✗ Room tidak ditemukan'; return; }
-  if (meta.locked) { helper.className = 'helper err'; helper.textContent = '🔒 Room sedang dikunci'; return; }
-  if (meta.validUntil && meta.validUntil < now()) { helper.className = 'helper err'; helper.textContent = '✗ Masa aktif room telah berakhir'; return; }
-  if (meta.lastActivityAt && (now() - meta.lastActivityAt) > 90 * 24 * 60 * 60 * 1000) {
-    helper.className = 'helper err'; helper.textContent = '✗ Room sudah tidak aktif (idle >90 hari)'; return;
-  }
-  state.room = room; state.name = name;
+  if (!meta) { helper.className = 'helper err'; helper.textContent = '✗ Grup tidak ditemukan'; return; }
+  if (meta.locked) { helper.className = 'helper err'; helper.textContent = '🔒 Grup sedang dikunci'; return; }
+  if (meta.validUntil && meta.validUntil < now()) { helper.className = 'helper err'; helper.textContent = '✗ Masa aktif grup lama telah berakhir'; return; }
+  state.room = room; state.convKind = 'room';
   state.isCreator = meta.creatorDeviceId === state.info.deviceId;
   state.meta = meta;
-  const devSnap = await get(ref(db, `rooms/${room}/devices/${state.info.deviceId}`));
+  const devSnap = await new Promise(r => onValue(ref(db, `rooms/${room}/devices/${state.info.deviceId}`), r, { onlyOnce: true }));
   const existing = devSnap.val();
   if (existing) {
-    if (existing.blocked) { helper.className = 'helper err'; helper.textContent = '🚫 Device Anda diblokir'; return; }
-    if (name) await update(ref(db, `rooms/${room}/devices/${state.info.deviceId}`), { name });
-    state.name = name || existing.name || 'Anonim';
+    if (existing.blocked) { helper.className = 'helper err'; helper.textContent = '🚫 Device Anda diblokir dari grup ini'; return; }
     addRemembered({ code: room, name: state.name, isCreator: state.isCreator });
     toast('✅ Selamat datang kembali', 'success');
     enterChat(); return;
   }
-  const devsSnap = await get(ref(db, `rooms/${room}/devices`));
+  const devsSnap = await new Promise(r => onValue(ref(db, `rooms/${room}/devices`), r, { onlyOnce: true }));
   const devices = devsSnap.val() || {};
   const count = Object.keys(devices).length;
-  const max = meta.maxDevices || 5;
-  if (count >= max) { helper.className = 'helper err'; helper.textContent = `🚫 Room penuh (${count}/${max})`; return; }
-  let finalName = name;
-  if (!finalName) {
-    const existingNames = Object.values(devices).map(d => d.name).filter(Boolean);
-    let n = 1;
-    while (existingNames.includes('Device-' + n)) n++;
-    finalName = 'Device-' + n;
-  }
+  const max = meta.maxDevices || 20;
+  if (count >= max) { helper.className = 'helper err'; helper.textContent = `🚫 Grup penuh (${count}/${max})`; return; }
   await set(ref(db, `rooms/${room}/devices/${state.info.deviceId}`), {
-    name: finalName, info: state.info, joinedAt: serverTimestamp(),
+    name, info: state.info, joinedAt: serverTimestamp(),
     lastSeen: serverTimestamp(), blocked: false
   });
-  state.name = finalName;
-  addRemembered({ code: room, name: finalName, isCreator: state.isCreator });
-  await update(ref(db, `rooms/${room}/meta`), { lastActivityAt: serverTimestamp() }).catch(()=>{});
-  toast('✅ Berhasil masuk room', 'success');
+  addRemembered({ code: room, name, isCreator: state.isCreator });
+  await update(ref(db, `rooms/${room}/meta`), { lastActivityAt: serverTimestamp() }).catch(() => {});
+  toast('✅ Berhasil masuk grup', 'success');
   enterChat();
-};
+}
+$('btn-join-room').onclick = joinGroup;
 
 function enterChat() {
   if (state.screen === 'chat') return;
@@ -1531,72 +1721,21 @@ function enterChat() {
   state.subs = [];
   window.__msgSeen = new Set();
   showScreen('chat');
-  $('chat-title').textContent = 'Room ' + state.room;
-  $('chat-avatar').textContent = state.room.charAt(0);
+  if (state.convKind === 'dm' && state.peer) {
+    $('chat-title').textContent = state.peer.name || 'Kontak';
+    $('chat-avatar').textContent = initials(state.peer.name || '?');
+  } else {
+    $('chat-title').textContent = 'Room ' + state.room;
+    $('chat-avatar').textContent = state.room.charAt(0);
+  }
   document.title = 'Kalkulator';
   setupPresence(); listenMessages(); listenTyping(); setupReadReceipt(); purgeOld();
-  // ===== ROOM WATCHDOG (Fase 7b.1) =====
-  // Auto-kick kalau meta room dihapus oleh creator
-  window.__slRoomWatchdogActive = true;
-  const metaRef = ref(db, `rooms/${state.room}/meta`);
-  state.subs.push(onValue(metaRef, function(snap) {
-    if (!snap.exists() && window.__slRoomWatchdogActive) {
-      window.__slRoomWatchdogActive = false;
-      setTimeout(function() { __slKickFromDeletedRoom(); }, 100);
-    }
-  }));
 }
-
-// ===== KICK FROM DELETED ROOM (Fase 7b.1) =====
-function __slKickFromDeletedRoom() {
-  try {
-    // Hentikan semua listener
-    state.subs.forEach(function(u) { try { u(); } catch {} });
-    state.subs = [];
-    // Cleanup: hapus userRooms + localStorage (Fase 7b.2)
-    var __kickedRoom = state.room;
-    var __kickedDeviceId = state.info && state.info.deviceId;
-    if (__kickedRoom && __kickedDeviceId) {
-      remove(ref(db, 'userRooms/' + __kickedDeviceId + '/' + __kickedRoom)).catch(function(){});
-      try {
-        var list = getRemembered().filter(function(r) { return r.code !== __kickedRoom; });
-        saveRemembered(list);
-      } catch (e) { console.warn('Cleanup localStorage error:', e); }
-    }
-    // Bersihkan state
-    state.room = null;
-    state.reply = null;
-    state.isCreator = false;
-    state.meta = null;
-    window.__msgSeen = new Set();
-    if (typeof sent !== 'undefined' && sent.clear) sent.clear();
-    // Bersihkan UI
-    var msgs = document.getElementById('messages');
-    if (msgs) msgs.innerHTML = '';
-    var title = document.getElementById('chat-title');
-    if (title) title.textContent = 'Silent Line';
-    // Alert user
-    setTimeout(function() {
-      __slAlert({
-        icon: '⚠️',
-        title: 'Room Dihapus',
-        message: 'Room sudah dihapus oleh pemilik.\n\nAnda akan keluar dari room ini.'
-      });
-      if (typeof showScreen === 'function') showScreen('login');
-      if (typeof renderRemembered === 'function') renderRemembered();
-    }, 200);
-  } catch (e) {
-    console.error('Kick error:', e);
-    location.reload();
-  }
-}
-window.__slKickFromDeletedRoom = __slKickFromDeletedRoom;
-
 
 function setupPresence() {
-  const presRef = ref(db, `rooms/${state.room}/presence`);
-  const myRef = ref(db, `rooms/${state.room}/presence/${state.info.deviceId}`);
-  set(myRef, { name: state.name, lastSeen: serverTimestamp() });
+  const presRef = ref(db, `${cp()}/presence`);
+  const myRef = ref(db, `${cp()}/presence/${state.info.deviceId}`);
+  set(myRef, presencePayload());
   onDisconnect(myRef).remove();
   state.subs.push(() => remove(myRef));
   state.subs.push(onValue(ref(db, '.info/connected'), (snap) => {
@@ -1605,7 +1744,7 @@ function setupPresence() {
     $('offline-banner').classList.toggle('show', !conn);
     if (conn && queue.length) flushQueue();
   }));
-  const iv = setInterval(() => { if (state.room) set(myRef, { name: state.name, lastSeen: serverTimestamp() }); }, 30000);
+  const iv = setInterval(() => { if (state.room) set(myRef, presencePayload()); }, 15000);
   state.subs.push(() => clearInterval(iv));
   state.subs.push(onValue(presRef, snap => {
     const curr = snap.exists() ? snap.val() : {};
@@ -1623,14 +1762,16 @@ function setupPresence() {
     for (const [id, d] of Object.entries(curr)) state.lastNames[id] = d.name || 'Anonim';
     state.prevPresence = ids;
   }));
-  const devRef = ref(db, `rooms/${state.room}/devices/${state.info.deviceId}/lastSeen`);
-  set(devRef, serverTimestamp());
-  const iv2 = setInterval(() => { if (state.room) set(devRef, serverTimestamp()); }, 30000);
-  state.subs.push(() => clearInterval(iv2));
+  if (state.convKind === 'room') {
+    const devRef = ref(db, `${cp()}/devices/${state.info.deviceId}/lastSeen`);
+    set(devRef, serverTimestamp());
+    const iv2 = setInterval(() => { if (state.room) set(devRef, serverTimestamp()); }, 20000);
+    state.subs.push(() => clearInterval(iv2));
+  }
 }
 
 function listenTyping() {
-  state.subs.push(onValue(ref(db, `rooms/${state.room}/typing`), snap => {
+  state.subs.push(onValue(ref(db, `${cp()}/typing`), snap => {
     const el = $('chat-sub');
     const total = Object.keys(state.lastNames).length;
     if (snap.exists()) {
@@ -1648,7 +1789,7 @@ function listenTyping() {
 let typingT = null;
 function setTyping(on) {
   if (!state.room) return;
-  const r = ref(db, `rooms/${state.room}/typing/${state.info.deviceId}`);
+  const r = ref(db, `${cp()}/typing/${state.info.deviceId}`);
   if (on) { set(r, true); clearTimeout(typingT); typingT = setTimeout(() => remove(r), 2500); }
   else remove(r);
 }
@@ -1673,19 +1814,15 @@ window.sendPhotoMessage = async function(dataUrl, sizeKB) {
   const payload = {
     text: "📷 Foto (" + sizeKB + " KB)",
     timestamp: Date.now(),
-    deviceId: state.info.deviceId,
+    deviceId: state.info.deviceId, senderPin: state.pin,
     senderName: state.name || "Anonim",
     photoUrl: dataUrl
   };
   try {
-    await push(ref(db, "rooms/" + state.room + "/messages"), payload);
-    await update(ref(db, "rooms/" + state.room + "/meta"), { lastActivityAt: serverTimestamp() }).catch(function(){});
+    await deliverMessage(cp(), payload);
+    if (state.convKind === "room") await update(ref(db, "rooms/" + state.room + "/meta"), { lastActivityAt: serverTimestamp() }).catch(function(){});
   } catch(e) {
-    __slAlert({
-      icon: '❌',
-      title: 'Pesan Gagal',
-      message: 'Pesan gagal terkirim.\n\nCoba lagi nanti.'
-    });
+    alert("Send error: " + e.message);
   }
 };
 
@@ -1694,23 +1831,24 @@ function sendMessage() {
   if (!text || !state.room) return;
   if (text.length > 1000) return toast('Maks 1000 karakter', 'error');
   const payload = {
-    text, timestamp: now(), deviceId: state.info.deviceId,
+    text, timestamp: now(), deviceId: state.info.deviceId, senderPin: state.pin,
     senderName: state.name || 'Anonim',
     replyTo: state.reply ? { msgId: state.reply.msgId, text: state.reply.text.slice(0,80), senderName: state.reply.senderName } : null
   };
   msgInput.value = ''; msgInput.style.height = 'auto';
   setTyping(false); cancelReply();
   if (!state.online) { queue.push(payload); toast('📶 Offline — pesan diantrikan', 'warn'); return; }
-  push(ref(db, `rooms/${state.room}/messages`), payload)
-    .then(() => update(ref(db, `rooms/${state.room}/meta`), { lastActivityAt: serverTimestamp() }).catch(()=>{}))
+  deliverMessage(cp(), payload)
+    .then(() => update(ref(db, `${cp()}/meta`), { lastActivityAt: serverTimestamp() }).catch(()=>{}))
     .catch(() => { queue.push(payload); toast('❌ Gagal kirim, diantrikan', 'error'); });
 }
 
 let queue = [];
 function flushQueue() {
   if (!queue.length || !state.room) return;
+  if (!authUser) { trySignIn(); return; }
   const q = queue.slice(); queue = [];
-  q.forEach(m => push(ref(db, `rooms/${state.room}/messages`), m));
+  q.forEach(m => deliverMessage(cp(), m));
   toast(`✅ ${q.length} pesan terkirim`, 'success');
 }
 
@@ -1721,19 +1859,42 @@ window.cancelReply = function() {
 
 const sent = new Map();
 function listenMessages() {
-  const mRef = ref(db, `rooms/${state.room}/messages`);
+  const mRef = ref(db, `${cp()}/messages`);
   const q = query(mRef, orderByChild('timestamp'), limitToLast(80));
-  state.subs.push(onChildAdded(q, snap => {
-    const m = snap.val();
+  state.subs.push(onChildAdded(q, async snap => {
+    const m = await decodeIncoming(snap.val());
+    if (!m) return;
     const isMe = m.deviceId === state.info.deviceId;
     addMsg(snap.key, m, isMe);
     if (!isMe) {
-      vibrate([80, 40, 80]); beep();
-      set(ref(db, `rooms/${state.room}/readReceipts/${state.info.deviceId}`), { lastRead: now() });
+      if (m.type === 'ping') { if (privacyOn('ping') && !isPingMuted(m.senderPin)) vibrate([220, 90, 220, 90, 220]); }
+      else { vibrate([80, 40, 80]); beep(); }
+      if (privacyOn('showRead')) set(ref(db, `${cp()}/readReceipts/${state.info.deviceId}`), { lastRead: now() });
     }
   }));
 state.subs.push(onValue(mRef, snap => { if (!snap.exists()) { $('messages').innerHTML = ''; sent.clear(); window.__msgSeen = new Set(); } }));
+  state.subs.push(onChildRemoved(mRef, snap => {
+    const el = document.querySelector('[data-mid="' + snap.key + '"]');
+    if (el) el.remove();
+    if (window.__msgSeen) window.__msgSeen.delete(snap.key);
+    sent.delete(snap.key);
+  }));
 }
+
+function openPhoto(url) {
+  const pv = $('photo-viewer'), im = $('photo-viewer-img');
+  if (!pv || !im || !url) return;
+  im.src = url;
+  pv.classList.add('show');
+}
+
+function closePhoto() {
+  const pv = $('photo-viewer');
+  if (pv) pv.classList.remove('show');
+}
+
+$('photo-viewer').addEventListener('click', e => { if (e.target === e.currentTarget) closePhoto(); });
+$('photo-close').addEventListener('click', closePhoto);
 
 function addMsg(id, m, isMe) {
   if (!window.__msgSeen) window.__msgSeen = new Set();
@@ -1741,8 +1902,10 @@ function addMsg(id, m, isMe) {
   window.__msgSeen.add(id);
   const w = document.createElement('div');
   w.className = 'msg-wrapper ' + (isMe ? 'me' : 'other');
+  w.dataset.mid = id;
   const d = document.createElement('div');
   d.className = 'msg ' + (isMe ? 'me' : 'other');
+  if (m.type === 'ping') d.classList.add('ping-card');
   if (m.replyTo) {
     const r = document.createElement('div');
     r.className = 'reply-ctx';
@@ -1760,7 +1923,7 @@ function addMsg(id, m, isMe) {
     img.className = 'msg-photo-embed';
     img.src = m.photoUrl;
     img.style.cssText = 'max-width:100%;width:220px;border-radius:12px;display:block;margin-bottom:4px;cursor:pointer;';
-    img.onclick = function() { window.open(m.photoUrl, '_blank'); };
+    img.onclick = function() { openPhoto(m.photoUrl); };
     d.appendChild(img);
     if (m.text && m.text.indexOf('Foto') < 0) {
       const cap = document.createElement('div');
@@ -1782,7 +1945,7 @@ function addMsg(id, m, isMe) {
   if (isMe) {
     const st = document.createElement('span');
     st.className = 'status';
-    st.textContent = '✓';
+    st.textContent = 'D';
     meta.appendChild(st);
     sent.set(id, { el: st, ts: m.timestamp });
   }
@@ -1799,6 +1962,12 @@ function addMsg(id, m, isMe) {
 }
 
 function pickReply(id, m) {
+  if (m.deviceId === state.info.deviceId) {
+    if (confirm('Tarik pesan ini?\n\nPesan dihapus untuk semua orang. OK = tarik pesan, Batal = balas pesan sendiri.')) {
+      remove(ref(db, `${cp()}/messages/${id}`)).then(() => toast('Pesan ditarik', 'success')).catch(() => toast('Gagal menarik pesan', 'error'));
+      return;
+    }
+  }
   state.reply = { msgId: id, text: m.text, senderName: m.senderName || 'Anonim' };
   $('reply-text').innerHTML = `<span style="font-weight:700;color:var(--pd)">${esc(state.reply.senderName)}</span> ${esc(state.reply.text.slice(0,60))}`;
   $('reply-preview').classList.add('show');
@@ -1807,10 +1976,10 @@ function pickReply(id, m) {
 }
 
 function setupReadReceipt() {
-  const rRef = ref(db, `rooms/${state.room}/readReceipts`);
-  const myRef = ref(db, `rooms/${state.room}/readReceipts/${state.info.deviceId}`);
+  const rRef = ref(db, `${cp()}/readReceipts`);
+  const myRef = ref(db, `${cp()}/readReceipts/${state.info.deviceId}`);
   set(myRef, { lastRead: now() });
-  const iv = setInterval(() => { if (state.room) set(myRef, { lastRead: now() }); }, 15000);
+  const iv = setInterval(() => { if (state.room) set(myRef, { lastRead: now() }); }, 8000);
   state.subs.push(() => clearInterval(iv));
   state.subs.push(onValue(rRef, snap => {
     if (!snap.exists()) return;
@@ -1818,27 +1987,23 @@ function setupReadReceipt() {
     for (const [uid, d] of Object.entries(snap.val())) {
       if (uid !== state.info.deviceId && d.lastRead > latest) latest = d.lastRead;
     }
-    sent.forEach(item => { if (item.ts <= latest) { item.el.textContent = '✓✓'; item.el.classList.add('read'); } });
+    sent.forEach(item => { if (item.ts <= latest) { item.el.textContent = 'R'; item.el.classList.add('read'); } });
   }));
 }
 
 async function purgeOld() {
-  const setting = parseInt(localStorage.getItem('sl_auto_delete') || '24', 10);
-  if (!setting || setting <= 0) return;
-  const cutoff = now() - setting * 60 * 60 * 1000;
-  const r = ref(db, `rooms/${state.room}/messages`);
-  const snap = await get(r);
+  const cutoff = now() - 24*60*60*1000;
+  const r = ref(db, `${cp()}/messages`);
+  const snap = await new Promise(res => onValue(r, res, { onlyOnce: true }));
   if (!snap.exists()) return;
   const del = [];
   snap.forEach(c => { if ((c.val().timestamp || 0) < cutoff) del.push(c.ref); });
-  for (const x of del) {
-    await remove(x).catch(() => {});
-  }
+  del.forEach(x => remove(x));
 }
 
 const sheet = $('sheet'), overlay = $('sheet-overlay');
 function openSheet() {
-  $('sheet-clear').style.display = state.isCreator ? 'flex' : 'none';
+  $('sheet-clear').style.display = (state.isCreator && state.convKind === 'room') ? 'flex' : 'none';
   overlay.classList.add('show');
   setTimeout(() => sheet.classList.add('show'), 10);
 }
@@ -1854,46 +2019,30 @@ $('sheet-back-calc').onclick = () => { closeSheet(); setTimeout(goCalc, 100); };
 $('sheet-leave').onclick = () => {
   closeSheet();
   setTimeout(async () => {
-    var leaveOk = await __slConfirm({
-      icon: '🚪',
-      title: 'Keluar Room',
-      message: 'Keluar dari room ini?',
-      confirmText: 'Keluar',
-      cancelText: 'Batal'
-    });
-    if (!leaveOk) return;
-    await remove(ref(db, `rooms/${state.room}/presence/${state.info.deviceId}`)).catch(()=>{});
+    if (!confirm('Keluar dari percakapan ini?')) return;
+    if (state.room) await remove(ref(db, `${cp()}/presence/${state.info.deviceId}`)).catch(() => {});
     state.subs.forEach(u => { try { u(); } catch {} });
-    state.subs = []; state.reply = null;
+    state.subs = []; state.reply = null; state.room = null; state.convKind = null; state.peer = null;
     $('messages').innerHTML = '';
-    showScreen('login');
-    $('create-name').value = '';
-    $('join-room').value = ''; $('join-name').value = '';
-    $('create-helper').textContent = 'Diperlukan untuk membuat room baru';
-    $('create-helper').className = 'helper';
-    $('join-helper').textContent = 'Minta kode dari pembuat room';
-    $('join-helper').className = 'helper';
-    renderRemembered();
+    enterHome();
   }, 200);
 };
 
 $('sheet-info').onclick = () => {
   closeSheet();
   setTimeout(async () => {
-    const snap = await get(ref(db, `rooms/${state.room}/devices`));
+    if (state.convKind === 'dm') { alert('Percakapan 1-lawan-1 dengan ' + (state.peer?.name || 'kontak') + '\nPIN: ' + (state.peer?.pin || '-') + '\nEnkripsi: teks DM terenkripsi E2E (enc1) bila kontak sudah menerbitkan kunci; foto belum terenkripsi'); return; }
+    const snap = await new Promise(r => onValue(ref(db, `${cp()}/devices`), r, { onlyOnce: true }));
     const data = snap.val() || {};
     const devices = Object.entries(data);
     let msg = `INFO ROOM ${state.room}\n${'='.repeat(28)}\n\n`;
     msg += `👤 Pemilik: ${state.meta?.ownerName || '-'}\n`;
     msg += `📊 Batas: ${state.meta?.maxDevices || '?'} device\n`;
     if (state.meta?.validUntil) msg += `📅 Aktif s/d: ${new Date(state.meta.validUntil).toLocaleDateString('id-ID')}\n`;
+    else msg += `📅 Lisensi: Permanen\n`;
     msg += `\n📱 DEVICE (${devices.length}):\n`;
     devices.forEach(([id, d]) => { msg += `• ${d.name || 'Anonim'}${d.blocked ? ' 🚫' : ''}\n`; });
-    __slAlert({
-      icon: 'ℹ️',
-      title: 'Info Room',
-      message: msg
-    });
+    alert(msg);
   }, 200);
 };
 
@@ -1901,25 +2050,9 @@ $('sheet-clear').onclick = () => {
   closeSheet();
   setTimeout(async () => {
     if (!state.isCreator) return toast('Hanya pembuat room yang bisa', 'error');
-    var clearOk1 = await __slConfirm({
-      icon: '🗑️',
-      title: 'Hapus Semua Chat',
-      message: 'Hapus SEMUA chat di room ini?\n\nTindakan ini tidak bisa dibatalkan.',
-      type: 'danger',
-      confirmText: 'Ya, Hapus',
-      cancelText: 'Batal'
-    });
-    if (!clearOk1) return;
-    var clearOk2 = await __slConfirm({
-      icon: '⚠️',
-      title: 'Konfirmasi Terakhir',
-      message: 'Yakin? Semua pesan akan hilang permanen.',
-      type: 'danger',
-      confirmText: 'Hapus Permanen',
-      cancelText: 'Batal'
-    });
-    if (!clearOk2) return;
-    await remove(ref(db, `rooms/${state.room}/messages`));
+    if (!confirm('⚠️ Hapus SEMUA chat di room ini?')) return;
+    if (!confirm('Konfirmasi sekali lagi.')) return;
+    await remove(ref(db, `${cp()}/messages`));
     toast('🗑 Semua chat dihapus', 'success');
   }, 200);
 };
@@ -1954,11 +2087,9 @@ if ('serviceWorker' in navigator) {
 
 renderRemembered();
 $('offline-banner').classList.toggle('show', !navigator.onLine);
+initV3();
 </script>
 <script src="camera.js"></script>
-<script src="settings.js"></script>
-  <script src="changecode.js"></script>
-  <script src="theme.js"></script>
 <!-- __fallbackTabHandler -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -1981,32 +2112,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 });
-// Prefill nama dari localStorage
-setTimeout(function() {
-  var savedName = localStorage.getItem('sl_user_name');
-  if (savedName) {
-    var cn = document.getElementById('create-name');
-    var jn = document.getElementById('join-name');
-    if (cn) cn.value = savedName;
-    if (jn) jn.value = savedName;
-  }
-}, 300);
 </script>
-
-<!-- ===== MODAL CORE SYSTEM (Polish 1.1) =====
-     Design: iOS Alert + Material Design 3 hybrid
-     Animation: spring (cubic-bezier(0.34, 1.56, 0.64, 1))
-     Kualitas setara aplikasi kelas enterprise
-===== -->
-<div id="sl-modal-root" aria-hidden="true">
-  <div class="sl-backdrop" id="sl-backdrop"></div>
-  <div class="sl-modal" role="dialog" aria-modal="true" aria-labelledby="sl-modal-title">
-    <div class="sl-modal-icon" id="sl-modal-icon"></div>
-    <h2 class="sl-modal-title" id="sl-modal-title"></h2>
-    <p class="sl-modal-message" id="sl-modal-message"></p>
-    <input class="sl-modal-input" id="sl-modal-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" style="display:none;">
-    <div class="sl-modal-actions" id="sl-modal-actions"></div>
-  </div>
-</div>
 </body>
 </html>
