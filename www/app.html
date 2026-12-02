@@ -560,7 +560,7 @@ window.addEventListener('unhandledrejection', function(e) {
       <div class="login-card">
         <div class="field">
           <label>Kunci Lisensi</label>
-          <input type="text" id="act-license" placeholder="SL-XXXX-XXXX" maxlength="20" autocomplete="off" style="text-transform:uppercase">
+          <input type="text" id="act-license" placeholder="SL-XXXX-XXXX-XXXX" maxlength="20" autocomplete="off" style="text-transform:uppercase">
           <div class="helper" id="act-helper">Masukkan kunci lisensi dari vendor. Verifikasi hanya sekali — setelah aktif, aplikasi langsung terbuka tanpa verifikasi ulang.</div>
         </div>
         <div class="field">
@@ -1222,7 +1222,7 @@ async function activateLicense() {
   const name = $('act-name').value.trim() || 'Anonim';
   const helper = $('act-helper');
   helper.className = 'helper';
-  if (!/^SL-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(lic)) { helper.className = 'helper err'; helper.textContent = '✗ Format kunci harus SL-XXXX-XXXX'; return; }
+  if (!/^SL-[A-Z0-9]{4}-[A-Z0-9]{4}(-[A-Z0-9]{4})?$/.test(lic)) { helper.className = 'helper err'; helper.textContent = '✗ Format kunci harus SL-XXXX-XXXX-XXXX'; return; }
   helper.textContent = 'Menghubungkan ke server...';
   if (!(await ensureAuth())) { helper.className = 'helper err'; helper.textContent = '✗ Gagal terhubung ke server. Periksa koneksi internet, lalu coba lagi.'; return; }
   helper.textContent = 'Memverifikasi lisensi (satu kali)...';
