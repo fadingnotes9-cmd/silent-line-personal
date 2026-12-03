@@ -331,15 +331,15 @@ button{font-family:inherit}
    kulit modern premium) — menimpa token & komponen v2.
    ============================================================ */
 :root{
-  --brand:#2E9BFF; --brand-dark:#4FB0FF; --brand-soft:#16283D;
-  --brand-grad:linear-gradient(135deg,#2E9BFF,#1B7FE0);
+  --brand:#2E7CF6; --brand-dark:#5EA0FF; --brand-soft:#16283D;
+  --brand-grad:linear-gradient(135deg,#2E7CF6,#2570DB);
   --ink:#E8EEF6; --muted:#8A97A8;
   --surface:#171E27; --bg:#0F141B; --chat-bg:#0F141B;
-  --line:#26303E; --sent-bg:#2E9BFF;
+  --line:#26303E; --sent-bg:#2E7CF6;
   --shadow-1:0 1px 2px rgba(0,0,0,.35);
   --shadow-2:0 4px 16px rgba(0,0,0,.4);
-  --shadow-brand:0 6px 18px rgba(46,155,255,.35);
-  --ring:0 0 0 4px rgba(46,155,255,.18);
+  --shadow-brand:0 6px 18px rgba(46,124,246,.35);
+  --ring:0 0 0 4px rgba(46,124,246,.18);
   --radius-s:10px; --radius-m:14px; --radius-l:16px; --radius-xl:20px;
 }
 body{background:var(--bg);color:var(--ink)}
@@ -522,6 +522,47 @@ body{height:100dvh}
 .msg.retracted .meta{font-style:normal}
 .sheet-item .label.danger{color:#FF7A7A}
 .list-item .pinmark{margin-left:auto;font-size:14px;flex-shrink:0}
+
+/* ============================================================
+   v5.8 — DESAIN BERSIH (mockup desain-v3.1 yang disetujui Bagus)
+   Presentasi saja: baris daftar pipih tanpa kartu, gelembung
+   lebih lega, ikon garis SVG, status kirim lokal (pending/gagal).
+   ============================================================ */
+.helper:empty{display:none}
+svg.ic{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+svg.ic.sm{width:16px;height:16px}
+.si-icon svg.ic{width:20px;height:20px}
+.hbtn svg.ic{width:20px;height:20px}
+/* — Baris daftar pipih (chat/kontak/undangan/blokir) — */
+.panel .list-item{background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:12px 2px;box-shadow:none}
+.panel .list-item:last-child{border-bottom:none}
+.list-item .icon{background:linear-gradient(145deg,#263449,#1B2635);color:#DCE7F2}
+.list-item .icon.blocked-ic{background:#232B36;color:#77879A}
+.list-item .tm{font-size:11px;color:#5B6878;font-weight:600;flex-shrink:0;align-self:flex-start;margin-top:3px;white-space:nowrap}
+.list-item .pinmark{display:inline-flex;color:var(--brand)}
+.mini-icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;flex-shrink:0;padding:0}
+.mini-icon-btn svg.ic{width:19px;height:19px}
+.mini-icon-btn:active{background:#212E3E}
+.mini-icon-btn.danger{color:#FF8A8A;border-color:rgba(245,101,101,.45)}
+/* — Gelembung lebih lega — */
+.messages{padding:16px 16px 12px;gap:8px}
+.msg{border-radius:18px;padding:11px 13px 8px}
+.msg.me{border-bottom-right-radius:6px}
+.msg.other{border-bottom-left-radius:6px;background:#171E27}
+/* — Status kirim lokal: menunggu / tidak terkirim — */
+.msg.pending{opacity:.72}
+.msg.failed{outline:1.5px solid rgba(245,101,101,.6);cursor:pointer}
+.msg .meta .status.fail{color:#FF8A8A;font-weight:800;letter-spacing:.2px}
+/* — Komposer lebih ramping — */
+.attach-btn{background:transparent}
+.attach-btn:hover{background:#212E3E}.attach-btn:active{background:#263449}
+/* — Baris menu Profil — */
+.menu-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:12px 14px;width:100%;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer;font-size:15px}
+.menu-row .mi{width:38px;height:38px;border-radius:12px;background:#1B2531;display:flex;align-items:center;justify-content:center;color:var(--brand-dark);flex-shrink:0}
+.menu-row .mi svg.ic{width:20px;height:20px}
+.menu-row .tx{flex:1;font-weight:600;min-width:0}
+.menu-row .val{color:var(--muted);font-size:13px;flex-shrink:0}
+.menu-row .chev{color:#43536A;font-size:19px;flex-shrink:0;line-height:1}
 </style>
 <!-- __globalErrorHandler -->
 <script>
@@ -566,19 +607,18 @@ window.addEventListener('unhandledrejection', function(e) {
         <div class="field">
           <label>Kunci Lisensi</label>
           <input type="text" id="act-license" placeholder="SL-XXXX-XXXX-XXXX" maxlength="20" autocomplete="off" style="text-transform:uppercase">
-          <div class="helper" id="act-helper">Masukkan kunci lisensi dari vendor. Verifikasi hanya sekali — setelah aktif, aplikasi langsung terbuka tanpa verifikasi ulang.</div>
+          <div class="helper" id="act-helper">Verifikasi hanya sekali — setelah aktif, aplikasi langsung terbuka.</div>
         </div>
         <div class="field">
           <label>Nama Samaran Anda</label>
           <input type="text" id="act-name" placeholder="misal: Raka" maxlength="20" autocomplete="off">
-          <div class="helper">Nama ini yang terlihat oleh kontak Anda. PIN Anda terbit otomatis saat aktivasi berhasil.</div>
         </div>
         <button class="btn" id="btn-activate">Aktivasi</button>
       </div>
       <div class="lic-card">
         <div class="a">LISENSI</div>
         <div class="b">Permanen · Sekali Beli</div>
-        <div class="c">Satu kode untuk satu HP. Tanpa masa habis, tanpa perpanjangan. Pindah HP gratis lewat vendor — PIN Anda ikut.</div>
+        <div class="c">Satu kode untuk satu HP. Tanpa masa habis. Pindah HP gratis lewat vendor.</div>
       </div>
       <div class="brand-footer">SILENT LINE 3.0 — PIN EDITION</div>
     </div>
@@ -587,15 +627,15 @@ window.addEventListener('unhandledrejection', function(e) {
 
 <div class="screen" id="screen-home">
   <div class="container">
-    <div class="offline-banner" id="offline-banner-home" style="display:none">⚠ Tidak ada koneksi — pesan akan dikirim saat online</div>
+    <div class="offline-banner" id="offline-banner-home" style="display:none">Tidak ada koneksi — pesan akan dikirim saat online</div>
     <div class="header">
       <div class="h-avatar" id="home-avatar">A</div>
       <div class="h-info">
         <div class="h-title" id="home-name">Saya</div>
         <div class="h-sub" id="home-status">Online · “Siap, aman.”</div>
       </div>
-      <button class="hbtn" id="btn-goto-profile" title="Profil & PIN Saya">👤</button>
-      <button class="hbtn" id="btn-panic-home" title="Panik — kembali ke kalkulator">🧮</button>
+      <button class="hbtn" id="btn-goto-profile" title="Profil & PIN Saya"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg></button>
+      <button class="hbtn" id="btn-panic-home" title="Panik — kembali ke kalkulator"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7M8.8 12h.01M12 12h.01M15.2 12h.01M8.8 15.3h.01M12 15.3h.01M15.2 15.3h.01M8.8 18.6h.01M12 18.6h.01M15.2 18.6h.01"/></svg></button>
     </div>
     <div class="navtabs">
       <button class="active" data-nav="chats">Chat</button>
@@ -614,23 +654,21 @@ window.addEventListener('unhandledrejection', function(e) {
       <div id="chat-list"></div>
       <div class="sec-lbl">Broadcast</div>
       <div class="field" style="margin:0">
-        <input type="text" id="bc-text" placeholder="Pesan broadcast ke kontak (maks 20)..." autocomplete="off">
+        <input type="text" id="bc-text" placeholder="Broadcast ke kontak (maks 20)…" autocomplete="off">
       </div>
-      <button class="btn ghost" id="btn-broadcast">📣 Kirim Broadcast</button>
-      <div class="helper">Broadcast dikirim sebagai pesan biasa ke ruang 1-lawan-1 tiap kontak.</div>
+      <button class="btn ghost" id="btn-broadcast"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l14-5.5V18L3 13v-2z"/><path d="M6.5 13.2V18a2 2 0 004 0v-3.4"/></svg> Kirim Broadcast</button>
     </div>
     <div class="panel" id="panel-contacts">
       <div class="search-row">
-        <input type="text" id="contact-pin-input" placeholder="Ketik PIN… contoh: SL-XXXXXXXX" maxlength="11" autocomplete="off">
+        <input type="text" id="contact-pin-input" placeholder="PIN kontak · SL-XXXXXXXX" maxlength="11" autocomplete="off">
         <button class="mini-btn" id="btn-add-contact">Tambah</button>
       </div>
-      <button class="btn" id="btn-scan-qr" style="padding:12px">▦ Scan QR untuk Tambah Kontak</button>
-      <div class="helper" id="contact-helper">Tambah kontak memakai PIN Silent Line-nya. Permintaan harus disetujui dulu sebelum bisa chat.</div>
+      <button class="btn" id="btn-scan-qr" style="padding:12px"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18.5 18.5h2.5v2.5h-2.5zM21 14v.01M14 21v.01"/></svg> Scan QR Tambah Kontak</button>
+      <div class="helper" id="contact-helper"></div>
       <div class="sec-lbl">Permintaan Masuk</div>
       <div id="invites-list"></div>
       <div class="sec-lbl">Semua Kontak</div>
       <div id="contacts-list"></div>
-      <div class="helper">Tekan lama kontak untuk Blokir. Tombol 🔔/🔕 mengatur PING per kontak.</div>
       <div class="sec-lbl">Diblokir</div>
       <div id="blocked-list"></div>
     </div>
@@ -644,11 +682,10 @@ window.addEventListener('unhandledrejection', function(e) {
       <div class="field" style="margin:0">
         <label>Kode Undangan Grup (8 digit)</label>
         <input type="text" id="join-room" placeholder="misal: 78249051" maxlength="8" inputmode="numeric" autocomplete="off">
-        <div class="helper" id="join-helper">Bagikan / minta kode undangan dari pemilik grup</div>
+        <div class="helper" id="join-helper"></div>
       </div>
       <input type="hidden" id="join-name">
       <button class="btn ghost" id="btn-join-room">Masuk Grup</button>
-      <div class="helper">Ruang Grup adalah ruang bersama. Chat pribadi 1-lawan-1 ada di tab Kontak.</div>
     </div>
   </div>
 </div>
@@ -657,8 +694,8 @@ window.addEventListener('unhandledrejection', function(e) {
   <div class="container">
     <div class="header">
       <button class="hbtn" id="btn-profile-back">←</button>
-      <div class="h-info"><div class="h-title">Profil &amp; PIN Saya</div><div class="h-sub" style="--x:0">Hanya terlihat di dalam aplikasi</div></div>
-      <button class="hbtn" id="btn-panic-profile" title="Panik — kembali ke kalkulator">🧮</button>
+      <div class="h-info"><div class="h-title">Profil</div></div>
+      <button class="hbtn" id="btn-panic-profile" title="Panik — kembali ke kalkulator"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7M8.8 12h.01M12 12h.01M15.2 12h.01M8.8 15.3h.01M12 15.3h.01M15.2 15.3h.01M8.8 18.6h.01M12 18.6h.01M15.2 18.6h.01"/></svg></button>
     </div>
     <div class="panel active" style="display:flex">
       <div class="prof-card">
@@ -679,18 +716,23 @@ window.addEventListener('unhandledrejection', function(e) {
         <input type="text" id="prof-status" maxlength="60" autocomplete="off" placeholder="misal: Siap, aman.">
       </div>
       <button class="btn" id="btn-save-profile">Simpan Profil</button>
-      <div class="sec-lbl">Privasi</div>
+      <div class="sec-lbl">Menu</div>
+      <button class="menu-row" id="btn-menu-update"><span class="mi"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.64-6.36M21 3.5V9h-5.5"/></svg></span><span class="tx">Pembaruan</span><span class="val" id="menu-version-label"></span><span class="chev">›</span></button>
+      <button class="menu-row" id="btn-menu-privacy"><span class="mi"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/></svg></span><span class="tx">Privasi</span><span class="chev" id="privacy-chev" style="transform:rotate(90deg)">›</span></button>
+      <div id="privacy-group" style="display:flex;flex-direction:column;gap:10px">
       <div class="tgl-row"><div class="tx"><div class="a">Terakhir Dilihat</div><div class="b">Kontak boleh melihat last seen saya</div></div><label class="tgl"><input type="checkbox" id="priv-lastseen" checked><span class="tr"></span></label></div>
       <div class="tgl-row"><div class="tx"><div class="a">Tanda Dibaca (R)</div><div class="b">Kirim status R saat pesan saya baca</div></div><label class="tgl"><input type="checkbox" id="priv-read" checked><span class="tr"></span></label></div>
       <div class="tgl-row"><div class="tx"><div class="a">PING dari Kontak</div><div class="b">Getar 3x · bisa dimute per kontak di daftar kontak</div></div><label class="tgl"><input type="checkbox" id="priv-ping" checked><span class="tr"></span></label></div>
+      </div>
+      <button class="menu-row" id="btn-menu-blocked"><span class="mi"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span><span class="tx">Blokir</span><span class="val" id="profile-block-count">Tidak ada</span><span class="chev">›</span></button>
       <div class="sec-lbl">Lisensi</div>
       <div class="lic-card">
         <div class="a">LISENSI</div>
         <div class="b">Silent Line 3.0 — PIN Edition</div>
-        <div class="c">Permanen · Sekali Beli · Terikat pada HP ini. Pindah HP gratis lewat vendor — PIN tetap ikut lisensi.</div>
+        <div class="c">Permanen · Sekali Beli · Terikat pada HP ini.</div>
       </div>
       <div class="sec-lbl">Pembaruan</div>
-      <div class="lic-card">
+      <div class="lic-card" id="card-update">
         <div class="a">VERSI TERPASANG</div>
         <div class="b" id="app-version-label">Silent Line 3.0</div>
         <div class="c" id="update-status">Pembaruan diperiksa otomatis sekali sehari. Update selalu gratis.</div>
@@ -703,14 +745,15 @@ window.addEventListener('unhandledrejection', function(e) {
 
 <div class="screen" id="screen-chat">
   <div class="container">
-    <div class="offline-banner" id="offline-banner">⚠ Tidak ada koneksi — pesan akan dikirim saat online</div>
+    <div class="offline-banner" id="offline-banner">Tidak ada koneksi — pesan akan dikirim saat online</div>
     <div class="header" data-exit="1">
       <button class="hbtn" id="btn-back-calc">←</button>
+      <div class="h-avatar" id="chat-avatar" style="display:none;width:37px;height:37px;font-size:13px"></div>
       <div class="h-info">
         <div class="h-title" id="chat-title">Room</div>
         <div class="h-sub" id="chat-sub">0 online</div>
       </div>
-      <button class="hbtn" id="btn-menu">⋮</button>
+      <button class="hbtn" id="btn-menu"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button>
     </div>
     <div class="chat-bg">
       <div class="messages" id="messages"></div>
@@ -721,9 +764,9 @@ window.addEventListener('unhandledrejection', function(e) {
         </div>
         <div class="input-row">
 <button class="ping-btn" id="btn-ping" title="Kirim PING">PING</button>
-<button class="attach-btn" id="btn-attach" onclick="tryCamera()" title="Kirim Gambar">📎</button>         
- <textarea id="msg-input" placeholder="Tulis pesan..." rows="1"></textarea>
-          <button class="send-btn" id="btn-send">➤</button>
+<button class="attach-btn" id="btn-attach" onclick="tryCamera()" title="Kirim Gambar"><svg class="ic" viewBox="0 0 24 24"><path d="M21.4 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l8.57-8.57A4 4 0 1118 8.84l-8.59 8.57a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></button>         
+ <textarea id="msg-input" placeholder="Pesan" rows="1"></textarea>
+          <button class="send-btn" id="btn-send"><svg class="ic" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
         </div>
       </div>
     </div>
@@ -735,28 +778,32 @@ window.addEventListener('unhandledrejection', function(e) {
   <div class="sheet-handle"></div>
   <div class="sheet-title">Menu Percakapan</div>
   <button class="sheet-item" id="sheet-info">
-    <div class="si-icon blue">ℹ️</div>
+    <div class="si-icon blue"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8h.01"/></svg></div>
     <div class="label"><span id="sheet-info-label">Info Room</span><div class="sub" id="sheet-info-sub">Kode room & daftar device</div></div>
   </button>
   <button class="sheet-item" id="sheet-clear-mine">
-    <div class="si-icon orange">🧹</div>
-    <div class="label">Bersihkan Chat<div class="sub">Hapus riwayat untuk saya saja — di sisi lawan tetap utuh</div></div>
+    <div class="si-icon orange"><svg class="ic" viewBox="0 0 24 24"><path d="M7.5 20.5L3 16 15.9 3.1a2.12 2.12 0 013 0l2 2a2.12 2.12 0 010 3L10 19"/><path d="M5 21h14"/></svg></div>
+    <div class="label">Bersihkan Chat<div class="sub">Untuk saya saja — lawan tetap utuh</div></div>
   </button>
   <button class="sheet-item" id="sheet-clear" style="display:none">
-    <div class="si-icon red">🧹</div>
+    <div class="si-icon red"><svg class="ic" viewBox="0 0 24 24"><path d="M7.5 20.5L3 16 15.9 3.1a2.12 2.12 0 013 0l2 2a2.12 2.12 0 010 3L10 19"/><path d="M5 21h14"/></svg></div>
     <div class="label">Hapus Semua Chat<div class="sub">Hapus permanen untuk SEMUA anggota (hanya pembuat room)</div></div>
   </button>
   <button class="sheet-item" id="sheet-delete">
-    <div class="si-icon red">🗑</div>
+    <div class="si-icon red"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></div>
     <div class="label danger">Hapus Chat<div class="sub">Hilangkan dari daftar chat saya — muncul lagi bila ada pesan baru</div></div>
+  </button>
+  <button class="sheet-item" id="sheet-block" style="display:none">
+    <div class="si-icon red"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></div>
+    <div class="label danger">Blokir<div class="sub">Kontak dihapus &amp; tidak bisa mengirim ke percakapan ini</div></div>
   </button>
   <div class="sheet-divider"></div>
   <button class="sheet-item" id="sheet-leave">
-    <div class="si-icon orange">🚪</div>
+    <div class="si-icon orange"><svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></div>
     <div class="label">Keluar Percakapan<div class="sub">Kembali ke beranda</div></div>
   </button>
   <button class="sheet-item" id="sheet-back-calc">
-    <div class="si-icon blue">🔄</div>
+    <div class="si-icon blue"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7M8.8 12h.01M12 12h.01M15.2 12h.01M8.8 15.3h.01M12 15.3h.01M15.2 15.3h.01M8.8 18.6h.01M12 18.6h.01M15.2 18.6h.01"/></svg></div>
     <div class="label">Kembali ke Kalkulator<div class="sub">Keluar total dari aplikasi</div></div>
   </button>
   <button class="sheet-item" id="sheet-cancel" style="justify-content:center;color:var(--t2);margin-top:8px">
@@ -769,15 +816,15 @@ window.addEventListener('unhandledrejection', function(e) {
   <div class="sheet-handle"></div>
   <div class="sheet-title">Pesan</div>
   <button class="sheet-item" id="msg-reply">
-    <div class="si-icon blue">↩</div>
+    <div class="si-icon blue"><svg class="ic" viewBox="0 0 24 24"><path d="M9 17l-5-5 5-5"/><path d="M4 12h9a7 7 0 017 7v1"/></svg></div>
     <div class="label">Balas<div class="sub">Kutip pesan ini</div></div>
   </button>
   <button class="sheet-item" id="msg-copy">
-    <div class="si-icon blue">⧉</div>
+    <div class="si-icon blue"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></div>
     <div class="label">Salin Teks<div class="sub">Salin isi pesan ke clipboard</div></div>
   </button>
   <button class="sheet-item" id="msg-retract" style="display:none">
-    <div class="si-icon red">🗑</div>
+    <div class="si-icon red"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></div>
     <div class="label danger">Tarik Pesan<div class="sub">Isi pesan dihapus untuk semua orang</div></div>
   </button>
   <button class="sheet-item" id="msg-cancel" style="justify-content:center;color:var(--t2);margin-top:8px">
@@ -790,15 +837,15 @@ window.addEventListener('unhandledrejection', function(e) {
   <div class="sheet-handle"></div>
   <div class="sheet-title" id="list-sheet-title">Percakapan</div>
   <button class="sheet-item" id="list-pin">
-    <div class="si-icon blue">📌</div>
+    <div class="si-icon blue"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 1114 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
     <div class="label"><span id="list-pin-label">Sematkan ke Atas</span><div class="sub">Tahan percakapan ini di urutan teratas daftar</div></div>
   </button>
   <button class="sheet-item" id="list-clear">
-    <div class="si-icon orange">🧹</div>
-    <div class="label">Bersihkan Chat<div class="sub">Hapus riwayat untuk saya saja — di sisi lawan tetap utuh</div></div>
+    <div class="si-icon orange"><svg class="ic" viewBox="0 0 24 24"><path d="M7.5 20.5L3 16 15.9 3.1a2.12 2.12 0 013 0l2 2a2.12 2.12 0 010 3L10 19"/><path d="M5 21h14"/></svg></div>
+    <div class="label">Bersihkan Chat<div class="sub">Untuk saya saja — lawan tetap utuh</div></div>
   </button>
   <button class="sheet-item" id="list-delete">
-    <div class="si-icon red">🗑</div>
+    <div class="si-icon red"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></div>
     <div class="label danger">Hapus Chat<div class="sub">Hilangkan dari daftar — muncul lagi bila ada pesan baru</div></div>
   </button>
   <button class="sheet-item" id="list-cancel" style="justify-content:center;color:var(--t2);margin-top:8px">
@@ -808,7 +855,7 @@ window.addEventListener('unhandledrejection', function(e) {
 
 <div class="modal" id="modal-room-created">
   <div class="modal-box">
-    <h3>🎉 Room Berhasil Dibuat!</h3>
+    <h3>Room Berhasil Dibuat</h3>
     <p>Bagikan kode room ini ke device lain agar mereka bisa masuk:</p>
     <div class="room-code-display">
       <div class="lbl">Kode Room</div>
@@ -816,7 +863,7 @@ window.addEventListener('unhandledrejection', function(e) {
     </div>
     <p style="font-size:12px">Simpan kode ini. Device lain cukup masukkan kode ini untuk bergabung.</p>
     <div class="modal-actions">
-      <button class="btn ghost" id="btn-copy-room">📋 Copy</button>
+      <button class="btn ghost" id="btn-copy-room"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy</button>
       <button class="btn" id="btn-continue">Lanjut ke Chat</button>
     </div>
   </div>
@@ -3639,7 +3686,10 @@ async function decodeIncoming(raw) {
 }
 
 function deliverMessage(convPath, payload) {
-  return encodeOutgoing(payload, convPath)
+  // Kunci lokal (awalan "_", mis. _localId gelembung pending) tidak dikirim.
+  const clean = {};
+  for (const k of Object.keys(payload)) if (k.charAt(0) !== '_') clean[k] = payload[k];
+  return encodeOutgoing(clean, convPath)
     .then(out => push(ref(db, convPath + '/messages'), out));
 }
 
@@ -3778,13 +3828,27 @@ function switchPanel(name) {
   document.querySelectorAll('.panel[id^="panel-"]').forEach(pn => pn.classList.toggle('active', pn.id === 'panel-' + name));
 }
 
+const SVG_BELL = '<svg class="ic" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 003.4 0"/></svg>';
+const SVG_BELL_OFF = '<svg class="ic" viewBox="0 0 24 24"><path d="M13.7 21a2 2 0 01-3.4 0"/><path d="M18.6 13.4c-.5-.9-.6-2.1-.6-3.4a6 6 0 00-9.3-5.2M6.3 6.3C6.2 6.9 6 7.4 6 8c0 7-3 8-3 8h13"/><path d="M2 2l20 20"/></svg>';
+const SVG_BAN = '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>';
+const SVG_USERS = '<svg class="ic" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M22 21v-2a4 4 0 00-3-3.85M15.5 4.15a3.5 3.5 0 010 6.7"/></svg>';
+const SVG_PIN = '<svg class="ic sm" viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 1114 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+function fmtListTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts), n = new Date();
+  if (d.toDateString() === n.toDateString()) return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const y = new Date(n); y.setDate(n.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'Kemarin';
+  return d.getDate() + '/' + (d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(2);
+}
+
 function renderChatList() {
   const el = $('chat-list'); if (!el) return;
   el.innerHTML = '';
   const contacts = Object.entries(state.contacts || {});
   const rooms = getRemembered().slice().reverse();
   if (!contacts.length && !rooms.length) {
-    el.innerHTML = '<div class="helper">Belum ada percakapan. Tambah kontak lewat PIN di tab Kontak, atau buat grup di tab Ruang.</div>';
+    el.innerHTML = '<div class="helper">Belum ada percakapan.</div>';
   }
   contacts.forEach(([uid, c]) => {
     const dmId = [state.pin, c.pin].sort().join('_');
@@ -3792,7 +3856,7 @@ function renderChatList() {
     b.className = 'list-item';
     b.dataset.dmid = dmId;
     const pinned = state.pinnedChats.has(dmId);
-    b.innerHTML = `<div class="icon">${esc(initials(c.name))}</div><div class="info"><div class="nm">${esc(c.name || 'Kontak')}</div><div class="pv"><span class="dr">·</span> ${esc(c.pin || '')} — ketuk untuk chat</div></div>${pinned ? '<span class="pinmark">📌</span>' : ''}`;
+    b.innerHTML = `<div class="icon">${esc(initials(c.name))}</div><div class="info"><div class="nm">${esc(c.name || 'Kontak')}</div><div class="pv">${esc(c.pin || '')}</div></div><div class="tm"></div>${pinned ? '<span class="pinmark">' + SVG_PIN + '</span>' : ''}`;
     b.onclick = () => openDm(uid);
     attachListMenu(b, { kind: 'dm', dmId, uid, name: c.name || 'Kontak' });
     watchUnreadDm(uid, c, b);
@@ -3804,7 +3868,7 @@ function renderChatList() {
     const pinned = state.pinnedChats.has(key);
     const b = document.createElement('button');
     b.className = 'list-item';
-    b.innerHTML = `<div class="icon">👥</div><div class="info"><div class="nm">Grup ${esc(r.code)}</div><div class="pv">Ruang Grup · ${esc(r.name || '')}</div></div>${pinned ? '<span class="pinmark">📌</span>' : ''}`;
+    b.innerHTML = `<div class="icon">${SVG_USERS}</div><div class="info"><div class="nm">Grup ${esc(r.code)}</div><div class="pv">Ruang Grup · ${esc(r.name || '')}</div></div>${pinned ? '<span class="pinmark">' + SVG_PIN + '</span>' : ''}`;
     b.onclick = () => { $('join-room').value = r.code; switchPanel('rooms'); };
     attachListMenu(b, { kind: 'room', code: r.code, name: 'Grup ' + r.code });
     if (pinned) b.dataset.pinned = '1';
@@ -3837,6 +3901,8 @@ function watchUnreadDm(uid, c, rowEl) {
     const lastTs = m ? (m.timestamp || 0) : 0;
     // Hapus chat: baris sembunyi sampai ada pesan BARU setelah penanda hidden
     rowEl.style.display = (meta.hidden && lastTs <= meta.hidden) ? 'none' : '';
+    const tmEl = rowEl.querySelector('.tm');
+    if (tmEl) tmEl.textContent = fmtListTime(lastTs);
     const pv = rowEl.querySelector('.pv');
     if (pv) {
       let drTxt = '·', pvText;
@@ -3869,6 +3935,7 @@ function watchUnreadDm(uid, c, rowEl) {
 }
 
 let contactsStarted = false;
+let blockedLoadWarned = false;
 function startContactListeners() {
   if (new URLSearchParams(location.search).has('preview')) return;
   if (contactsStarted || !state.activation) return;
@@ -3880,7 +3947,10 @@ function startContactListeners() {
       renderContacts(); renderChatList();
     }));
     state.subs.push(onValue(ref(db, `invites/${uid}`), snap => { renderInvites(snap.val() || {}); }));
-    state.subs.push(onValue(ref(db, `blocked/${uid}`), snap => { state.blockedByMe = snap.val() || {}; renderInvites(state.lastInvites || {}); renderBlocked(); }));
+    state.subs.push(onValue(ref(db, `blocked/${uid}`), snap => { state.blockedByMe = snap.val() || {}; renderInvites(state.lastInvites || {}); renderBlocked(); }, err => {
+      console.warn('daftar blokir gagal dimuat', err);
+      if (!blockedLoadWarned) { blockedLoadWarned = true; toast('Daftar blokir gagal dimuat', 'warn'); }
+    }));
   });
 }
 
@@ -3921,13 +3991,13 @@ function renderContacts() {
   const el = $('contacts-list'); if (!el) return;
   el.innerHTML = '';
   const entries = Object.entries(state.contacts || {});
-  if (!entries.length) { el.innerHTML = '<div class="helper">Belum ada kontak. Tambah memakai PIN di atas.</div>'; return; }
+  if (!entries.length) { el.innerHTML = '<div class="helper">Belum ada kontak.</div>'; return; }
   entries.forEach(([uid, c]) => {
     const row = document.createElement('div');
     row.className = 'list-item';
     const muted = isPingMuted(c.pin);
     row.innerHTML = `<div class="icon">${esc(initials(c.name))}</div><div class="info"><div class="nm">${esc(c.name || 'Kontak')}</div><div class="pv">${esc(c.pin || '')}</div></div>`;
-    const mb = document.createElement('button'); mb.className = 'mini-btn ghost'; mb.textContent = muted ? '🔕' : '🔔'; mb.title = 'Mute PING dari kontak ini';
+    const mb = document.createElement('button'); mb.className = 'mini-icon-btn'; mb.innerHTML = muted ? SVG_BELL_OFF : SVG_BELL; mb.title = 'Mute PING dari kontak ini';
     mb.onclick = (e) => {
       e.stopPropagation();
       if (state.mutedPing.has(c.pin)) state.mutedPing.delete(c.pin); else state.mutedPing.add(c.pin);
@@ -3935,6 +4005,9 @@ function renderContacts() {
       renderContacts();
     };
     row.appendChild(mb);
+    const bb = document.createElement('button'); bb.className = 'mini-icon-btn danger'; bb.innerHTML = SVG_BAN; bb.title = 'Blokir kontak';
+    bb.onclick = (e) => { e.stopPropagation(); blockContact(uid, c); };
+    row.appendChild(bb);
     row.onclick = () => openDm(uid);
     let lp;
     row.addEventListener('touchstart', () => { lp = setTimeout(() => blockContact(uid, c), 600); });
@@ -3945,30 +4018,41 @@ function renderContacts() {
 }
 
 async function blockContact(uid, c) {
-  if (!confirm('Blokir ' + (c.name || 'kontak ini') + '?\n\nKontak dihapus, ia tidak bisa lagi mengirim pesan ke percakapan ini, dan permintaan berikutnya diabaikan.')) return;
+  if (!confirm('Blokir ' + (c.name || 'kontak ini') + '?\n\nKontak dihapus, ia tidak bisa lagi mengirim pesan ke percakapan ini, dan permintaan berikutnya diabaikan.')) return false;
   try {
     await set(ref(db, `blocked/${authUser.uid}/${uid}`), { pin: c.pin, at: serverTimestamp() });
     await remove(ref(db, `contacts/${authUser.uid}/${uid}`));
     await remove(ref(db, `contacts/${uid}/${authUser.uid}`));
-    // v5.7: matikan jalur tulis DM di rules (dm/{id}/blockedBy/{pinSaya}) —
-    // tanpa ini anggota lama masih bisa menulis ke node DM yang sudah ada.
-    if (c.pin && state.pin) {
-      const dmId = [state.pin, c.pin].sort().join('_');
-      await set(ref(db, `dm/${dmId}/blockedBy/${state.pin}`), true).catch(() => {});
-    }
-    toast('Kontak diblokir', 'success');
-  } catch { toast('Gagal memblokir', 'error'); }
+  } catch (e) { console.warn('blokir gagal', e); toast('Gagal memblokir — periksa koneksi, lalu coba lagi', 'error'); return false; }
+  // Catat lokal seketika agar daftar blokir langsung benar (listener server menyusul mengonfirmasi).
+  state.blockedByMe = state.blockedByMe || {};
+  state.blockedByMe[uid] = { pin: c.pin, at: Date.now() };
+  // v5.7: matikan jalur tulis DM di rules (dm/{id}/blockedBy/{pinSaya}) —
+  // tanpa ini anggota lama masih bisa menulis ke node DM yang sudah ada.
+  // v5.8: kegagalan gerbang ini TIDAK lagi ditelan bisu.
+  let gateOk = true;
+  if (c.pin && state.pin) {
+    const dmId = [state.pin, c.pin].sort().join('_');
+    try { await set(ref(db, `dm/${dmId}/blockedBy/${state.pin}`), true); }
+    catch (e) { gateOk = false; console.warn('gerbang blokir DM gagal ditulis', e); }
+  }
+  renderBlocked(); renderContacts(); renderChatList();
+  if (!gateOk) { toast('Kontak diblokir di daftar Anda, tapi gerbang server gagal — periksa koneksi & blokir ulang', 'error', 3800); return true; }
+  toast('Kontak diblokir', 'success');
+  return true;
 }
 
 function renderBlocked() {
   const el = $('blocked-list'); if (!el) return;
   el.innerHTML = '';
   const entries = Object.entries(state.blockedByMe || {});
+  const bc = $('profile-block-count');
+  if (bc) bc.textContent = entries.length ? entries.length + ' kontak' : 'Tidak ada';
   if (!entries.length) { el.innerHTML = '<div class="helper">Tidak ada kontak yang diblokir.</div>'; return; }
   entries.forEach(([uid, v]) => {
     const row = document.createElement('div');
     row.className = 'list-item'; row.style.cursor = 'default';
-    row.innerHTML = `<div class="icon">🚫</div><div class="info"><div class="nm">${esc((v && v.pin) || 'Kontak')}</div><div class="pv">Diblokir — tidak bisa menghubungi Anda</div></div>`;
+    row.innerHTML = `<div class="icon blocked-ic">${SVG_BAN}</div><div class="info"><div class="nm">${esc((v && v.pin) || 'Kontak')}</div><div class="pv">Diblokir — tidak bisa menghubungi Anda</div></div>`;
     const ub = document.createElement('button'); ub.className = 'mini-btn'; ub.textContent = 'Buka Blokir';
     ub.onclick = () => unblockContact(uid, v);
     row.appendChild(ub);
@@ -3979,12 +4063,17 @@ function renderBlocked() {
 async function unblockContact(uid, v) {
   try {
     await remove(ref(db, `blocked/${authUser.uid}/${uid}`));
-    if (v && v.pin && state.pin) {
-      const dmId = [state.pin, v.pin].sort().join('_');
-      await remove(ref(db, `dm/${dmId}/blockedBy/${state.pin}`)).catch(() => {});
-    }
-    toast('Blokir dibuka — tambah lagi kontaknya lewat PIN bila ingin chat', 'success');
-  } catch { toast('Gagal membuka blokir', 'error'); }
+  } catch (e) { console.warn('buka blokir gagal', e); toast('Gagal membuka blokir — periksa koneksi, lalu coba lagi', 'error'); return; }
+  if (state.blockedByMe) delete state.blockedByMe[uid];
+  let gateOk = true;
+  if (v && v.pin && state.pin) {
+    const dmId = [state.pin, v.pin].sort().join('_');
+    try { await remove(ref(db, `dm/${dmId}/blockedBy/${state.pin}`)); }
+    catch (e) { gateOk = false; console.warn('gerbang buka blokir DM gagal dihapus', e); }
+  }
+  renderBlocked(); renderContacts(); renderChatList();
+  if (!gateOk) { toast('Blokir dibuka di daftar Anda, tapi gerbang server gagal — periksa koneksi & coba lagi', 'error', 3800); return; }
+  toast('Blokir dibuka — tambah lagi kontaknya lewat PIN bila ingin chat', 'success');
 }
 
 async function sendInvite() {
@@ -4042,8 +4131,8 @@ function sendPing() {
   if (Date.now() - last < 60000) return toast(`PING cooldown — tunggu ${sisa} detik`, 'warn');
   state.pingLast[key] = Date.now();
   const payload = { type: 'ping', text: 'PING!!!', timestamp: now(), deviceId: state.info.deviceId, senderPin: state.pin, senderName: state.name || 'Anonim', replyTo: null };
-  if (!state.online) { queue.push(payload); toast('📶 Offline — PING diantrikan', 'warn'); return; }
-  deliverMessage(cp(), payload).catch(() => { queue.push(payload); });
+  if (!state.online) { queue.push({ path: cp(), payload }); toast('📶 Offline — PING diantrikan', 'warn'); return; }
+  deliverMessage(cp(), payload).catch(() => { queue.push({ path: cp(), payload }); });
   vibrate(40);
 }
 
@@ -4144,6 +4233,7 @@ async function slFillVersionLabel() {
   const el = $('app-version-label'); if (!el) return;
   const inst = await slInstalledBuild();
   el.textContent = inst ? ('Silent Line v' + (inst.name || '?') + ' (build ' + inst.build + ')') : 'Silent Line (pratinjau web)';
+  const mv = $('menu-version-label'); if (mv) mv.textContent = inst ? ('v' + (inst.name || inst.build)) : '';
 }
 
 function wireV3() {
@@ -4154,6 +4244,9 @@ function wireV3() {
   on('btn-goto-profile', 'click', () => { fillProfile(); showScreen('profile'); });
   on('btn-profile-back', 'click', enterHome);
   on('btn-check-update', 'click', () => slCheckUpdate(true));
+  on('btn-menu-update', 'click', () => { const c = $('card-update'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); slCheckUpdate(true); });
+  on('btn-menu-privacy', 'click', () => { const g = $('privacy-group'); if (!g) return; const open = g.style.display !== 'none'; g.style.display = open ? 'none' : 'flex'; const ch = $('privacy-chev'); if (ch) ch.style.transform = open ? '' : 'rotate(90deg)'; });
+  on('btn-menu-blocked', 'click', () => { enterHome(); switchPanel('contacts'); });
   on('btn-update-now', 'click', slOpenUpdate);
   on('btn-update-later', 'click', () => { if (slPendingUpdate) { try { localStorage.setItem('sl3_update_dismissed', String(parseInt(slPendingUpdate.versionCode, 10))); } catch {} } const b = $('update-banner'); if (b) b.style.display = 'none'; });
   on('btn-update-req-now', 'click', slOpenUpdate);
@@ -4414,6 +4507,12 @@ function enterChat() {
   } else {
     $('chat-title').textContent = 'Room ' + state.room;
   }
+  const cav = $('chat-avatar');
+  if (cav) {
+    if (state.convKind === 'dm' && state.peer) { cav.textContent = initials(state.peer.name); }
+    else { cav.innerHTML = SVG_USERS; }
+    cav.style.display = 'flex';
+  }
   updateChatSub();
   document.title = 'Kalkulator';
   // v5.7: muat penanda cleared saya SEBELUM pesan dirender; pesan yang
@@ -4542,19 +4641,134 @@ function sendMessage() {
   };
   msgInput.value = ''; msgInput.style.height = 'auto';
   setTyping(false); cancelReply();
-  if (!state.online) { queue.push(payload); toast('📶 Offline — pesan diantrikan', 'warn'); return; }
-  deliverMessage(cp(), payload)
-    .then(() => update(ref(db, `${cp()}/meta`), { lastActivityAt: serverTimestamp() }).catch(()=>{}))
-    .catch(() => { queue.push(payload); toast('❌ Gagal kirim, diantrikan', 'error'); });
+  // v5.8: pesan SELALU tampil seketika sebagai gelembung lokal berstatus.
+  // Bila server menolak (offline / izin / gerbang blokir lawan), status pada
+  // gelembung berubah menjadi "Tidak terkirim" yang TERLIHAT + toast jujur
+  // (tanpa menyebut alasan server) — pesan tidak lagi hilang diam-diam.
+  // Ketuk gelembung gagal untuk mencoba lagi.
+  const path = cp();
+  const localId = 'loc' + (++localSeq) + Date.now().toString(36);
+  payload._localId = localId;
+  renderPendingBubble(localId, payload);
+  const rec = pendingLocal.get(localId);
+  if (rec) rec.path = path;
+  if (!state.online) { queue.push({ path, payload, localId }); toast('📶 Offline — pesan diantrikan', 'warn'); return; }
+  attemptDeliver(localId);
 }
 
 let queue = [];
+const pendingLocal = new Map();
+let localSeq = 0;
+
+// — Gelembung lokal untuk pesan yang sedang dikirim (v5.8) —
+function renderPendingBubble(localId, payload) {
+  const w = document.createElement('div');
+  w.className = 'msg-wrapper me';
+  w.dataset.local = localId;
+  w.dataset.ts = payload.timestamp || 0;
+  const d = document.createElement('div');
+  d.className = 'msg me pending';
+  if (payload.replyTo) {
+    const r = document.createElement('div');
+    r.className = 'reply-ctx';
+    r.innerHTML = `<span class="who">${esc(payload.replyTo.senderName || '?')}</span>${esc(payload.replyTo.text)}`;
+    d.appendChild(r);
+  }
+  const t = document.createElement('div');
+  t.textContent = payload.text;
+  d.appendChild(t);
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  const time = document.createElement('span');
+  const dt = new Date(payload.timestamp || Date.now());
+  time.textContent = String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+  meta.appendChild(time);
+  const st = document.createElement('span');
+  st.className = 'status';
+  st.textContent = '…';
+  meta.appendChild(st);
+  d.appendChild(meta);
+  w.appendChild(d);
+  const box = $('messages');
+  box.appendChild(w);
+  box.scrollTop = box.scrollHeight;
+  pendingLocal.set(localId, { wrap: w, bubble: d, statusEl: st, payload, path: null });
+}
+
+function finalizePending(localId, serverKey) {
+  const rec = pendingLocal.get(localId); if (!rec) return;
+  pendingLocal.delete(localId);
+  if (window.__msgSeen) window.__msgSeen.add(serverKey);
+  const existing = document.querySelector('[data-mid="' + serverKey + '"]');
+  if (existing && existing !== rec.wrap) { rec.wrap.remove(); return; }
+  rec.wrap.dataset.mid = serverKey;
+  delete rec.wrap.dataset.local;
+  rec.wrap.innerHTML = '';
+  rec.wrap.appendChild(buildBubble(serverKey, rec.payload, true));
+}
+
+function failPending(localId) {
+  const rec = pendingLocal.get(localId); if (!rec) return false;
+  if (!document.body.contains(rec.wrap)) return false;
+  rec.bubble.classList.remove('pending');
+  rec.bubble.classList.add('failed');
+  rec.statusEl.textContent = 'Tidak terkirim';
+  rec.statusEl.classList.add('fail');
+  rec.bubble.onclick = () => retryPending(localId);
+  return true;
+}
+
+function retryPending(localId) {
+  const rec = pendingLocal.get(localId); if (!rec || !rec.bubble.classList.contains('failed')) return;
+  rec.bubble.classList.remove('failed');
+  rec.bubble.classList.add('pending');
+  rec.statusEl.textContent = '…';
+  rec.statusEl.classList.remove('fail');
+  rec.bubble.onclick = null;
+  attemptDeliver(localId);
+}
+
+function attemptDeliver(localId) {
+  const rec = pendingLocal.get(localId); if (!rec || !rec.path) return;
+  deliverMessage(rec.path, rec.payload)
+    .then(r => {
+      const key = r && r.key;
+      if (key) finalizePending(localId, key);
+      else { pendingLocal.delete(localId); if (rec.wrap) rec.wrap.remove(); }
+      update(ref(db, rec.path + '/meta'), { lastActivityAt: serverTimestamp() }).catch(() => {});
+    })
+    .catch(err => {
+      console.warn('kirim pesan gagal', err);
+      if (failPending(localId)) toast('Pesan tidak terkirim — ketuk pesan untuk mencoba lagi', 'error');
+      else toast('Pesan tidak terkirim — periksa koneksi, lalu coba lagi', 'error');
+    });
+}
+
 function flushQueue() {
-  if (!queue.length || !state.room) return;
+  if (!queue.length) return;
   if (!authUser) { trySignIn(); return; }
   const q = queue.slice(); queue = [];
-  q.forEach(m => deliverMessage(cp(), m));
-  toast(`✅ ${q.length} pesan terkirim`, 'success');
+  q.forEach(item => {
+    if (item.localId && pendingLocal.has(item.localId)) {
+      const rec = pendingLocal.get(item.localId);
+      rec.path = item.path || rec.path;
+      if (rec.bubble) {
+        rec.bubble.classList.remove('failed');
+        rec.bubble.classList.add('pending');
+        rec.statusEl.textContent = '…';
+        rec.statusEl.classList.remove('fail');
+        rec.bubble.onclick = null;
+      }
+      attemptDeliver(item.localId);
+    } else {
+      // Item tanpa gelembung (PING): kirim ke jalur asalnya; gagal -> antre ulang maks 3x.
+      deliverMessage(item.path || cp(), item.payload).catch(err => {
+        console.warn('pesan antrian gagal terkirim', err);
+        item.attempts = (item.attempts || 0) + 1;
+        if (item.attempts < 3) queue.push(item);
+      });
+    }
+  });
 }
 
 window.cancelReply = function() {
@@ -4846,6 +5060,7 @@ const sheet = $('sheet'), overlay = $('sheet-overlay');
 function openSheet() {
   $('sheet-clear').style.display = (state.isCreator && state.convKind === 'room') ? 'flex' : 'none';
   const isDm = state.convKind === 'dm';
+  $('sheet-block').style.display = isDm ? 'flex' : 'none';
   $('sheet-info-label').textContent = isDm ? 'Info Percakapan' : 'Info Room';
   $('sheet-info-sub').textContent = isDm ? 'Kontak & status enkripsi' : 'Kode room & daftar device';
   $('sheet-delete').querySelector('.sub').textContent = isDm
@@ -4910,6 +5125,15 @@ $('sheet-delete').onclick = () => {
       toast('🗑 Chat dihapus dari daftar' + (swept ? ` · ${swept} pesan terhapus permanen` : ''), 'success');
       leaveToHome();
     } catch { toast('Gagal menghapus chat', 'error'); }
+  }, 200);
+};
+
+$('sheet-block').onclick = () => {
+  closeSheet();
+  setTimeout(async () => {
+    if (state.convKind !== 'dm' || !state.peer || !state.peer.uid) return;
+    const ok = await blockContact(state.peer.uid, state.peer);
+    if (ok) leaveToHome();
   }, 200);
 };
 

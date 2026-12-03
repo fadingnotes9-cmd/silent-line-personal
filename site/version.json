@@ -1,7 +1,7 @@
 {
-  "versionCode": 7,
-  "versionName": "3.0.7",
-  "apkUrl": "SilentLine.apk",
-  "notes": "Silent Line 3.0 v5.7 (audit final): tarik pesan & hapus chat kini benar-benar bekerja, pesan terhapus tersapu fisik dari server, header chat bersih, PIN hanya di tab Profil",
+  "versionCode": 8,
+  "versionName": "3.0.8",
+  "apkUrl": "https://drive.google.com/uc?export=download&id=1ZLKBWoN1JRpsEYuZ4G0nFQE7_T66wDhT",
+  "notes": "Tampilan jauh lebih bersih & ramping (ikon garis, tanpa teks berlebih). Blokir diperbaiki: tombol blokir terlihat di kontak & menu chat, daftar blokir andal, tanpa gagal bisu. Pesan yang gagal terkirim kini berstatus \"Tidak terkirim\" pada gelembungnya — ketuk untuk mencoba lagi.",
   "minVersionCode": 1
 }
