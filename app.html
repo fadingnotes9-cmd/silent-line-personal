@@ -611,6 +611,14 @@ window.addEventListener('unhandledrejection', function(e) {
       <button data-nav="rooms">Ruang</button>
     </div>
     <div class="panel active" id="panel-chats">
+      <div id="update-banner" style="display:none;background:var(--pl);border:1.5px solid var(--p);border-radius:14px;padding:12px 14px;margin-bottom:12px">
+        <div style="font-weight:700;font-size:14.5px">\u2b06 Versi baru tersedia<span id="update-ver"></span></div>
+        <div id="update-notes" style="font-size:13px;color:var(--t2);margin:4px 0 10px;line-height:1.45"></div>
+        <div style="display:flex;gap:8px">
+          <button class="chip-btn" id="btn-update-now">Perbarui Sekarang</button>
+          <button class="chip-btn ghost" id="btn-update-later">Nanti</button>
+        </div>
+      </div>
       <div id="chat-list"></div>
       <div class="sec-lbl">Broadcast</div>
       <div class="field" style="margin:0">
@@ -687,6 +695,13 @@ window.addEventListener('unhandledrejection', function(e) {
         <div class="b">Silent Line 3.0 — PIN Edition</div>
         <div class="c">Permanen · Sekali Beli · Terikat pada HP ini. Pindah HP gratis lewat vendor — PIN tetap ikut lisensi.</div>
       </div>
+      <div class="sec-lbl">Pembaruan</div>
+      <div class="lic-card">
+        <div class="a">VERSI TERPASANG</div>
+        <div class="b" id="app-version-label">Silent Line 3.0</div>
+        <div class="c" id="update-status">Pembaruan diperiksa otomatis sekali sehari. Update selalu gratis.</div>
+      </div>
+      <button class="btn ghost" id="btn-check-update">Periksa Pembaruan</button>
       <button class="btn ghost" id="btn-logout-local">Keluar dari Beranda (kunci aplikasi)</button>
     </div>
   </div>
@@ -760,6 +775,18 @@ window.addEventListener('unhandledrejection', function(e) {
     <div class="modal-actions">
       <button class="btn ghost" id="btn-copy-room">📋 Copy</button>
       <button class="btn" id="btn-continue">Lanjut ke Chat</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-update-required">
+  <div class="modal-box">
+    <h3>\u2b06 Pembaruan Penting</h3>
+    <p>Versi Silent Line yang kamu pakai sudah terlalu lama. Perbarui ke versi terbaru agar tetap aman dan lancar dipakai.</p>
+    <p style="font-size:12px" id="update-req-notes"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="btn-update-req-later">Nanti Saja</button>
+      <button class="btn" id="btn-update-req-now">Perbarui</button>
     </div>
   </div>
 </div>
@@ -3618,6 +3645,7 @@ function enterHome() {
   drawQR($('home-qr'), state.pin || 'SL-');
   renderChatList(); renderRoomsExtra();
   startContactListeners();
+  slMaybeAutoCheck();
 }
 
 function renderRoomsExtra() { renderRemembered(); }
@@ -3818,10 +3846,99 @@ function fillProfile() {
   const p = myProfile();
   $('profile-pin').textContent = state.pin || 'SL-········';
   drawQR($('profile-qr'), state.pin || 'SL-');
+  slFillVersionLabel();
   $('prof-name').value = p.name; $('prof-status').value = p.status || '';
   $('priv-lastseen').checked = p.privacy.showLastSeen !== false;
   $('priv-read').checked = p.privacy.showRead !== false;
   $('priv-ping').checked = p.privacy.ping !== false;
+}
+
+/* ===== PEMBARUAN APLIKASI (v5.6) =====
+   URL dasar situs unduh/update \u2014 SATU konstanta. Ganti di sini bila
+   site ID Firebase Hosting akhir berbeda dari "silent-line". */
+const UPDATE_BASE_URL = 'https://silentline.web.app';
+const UPDATE_JSON_URL = UPDATE_BASE_URL + '/version.json';
+let slPendingUpdate = null;
+
+async function slInstalledBuild() {
+  try {
+    const P = (window.Capacitor && window.Capacitor.Plugins) || {};
+    if (P.App && P.App.getInfo) {
+      const i = await P.App.getInfo();
+      const b = parseInt(i && i.build, 10);
+      if (!isNaN(b)) return { build: b, name: String(i.version || '') };
+    }
+  } catch {}
+  return null;
+}
+async function slFetchLatest() {
+  const ctl = ('AbortController' in window) ? new AbortController() : null;
+  const to = ctl ? setTimeout(() => ctl.abort(), 6000) : null;
+  try {
+    const r = await fetch(UPDATE_JSON_URL + '?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (!j || isNaN(parseInt(j.versionCode, 10))) return null;
+    return j;
+  } catch { return null; } finally { if (to) clearTimeout(to); }
+}
+function slApkUrl(info) {
+  const rel = (info && info.apkUrl) ? String(info.apkUrl) : 'SilentLine.apk';
+  return /^https?:\/\//i.test(rel) ? rel : UPDATE_BASE_URL + '/' + rel.replace(/^\//, '');
+}
+function slOpenUpdate() { if (slPendingUpdate) window.open(slApkUrl(slPendingUpdate), '_system'); }
+function slShowUpdateBanner(info) {
+  slPendingUpdate = info;
+  const b = $('update-banner'); if (!b) return;
+  $('update-ver').textContent = ' \u2014 v' + (info.versionName || info.versionCode);
+  $('update-notes').textContent = info.notes || 'Perbaikan dan peningkatan terbaru.';
+  b.style.display = 'block';
+}
+function slShowUpdateRequired(info) {
+  slPendingUpdate = info;
+  const m = $('modal-update-required');
+  if (!m) { slShowUpdateBanner(info); return; }
+  $('update-req-notes').textContent = info.notes || '';
+  m.classList.add('show');
+}
+async function slCheckUpdate(manual) {
+  const statusEl = $('update-status');
+  if (manual && statusEl) statusEl.textContent = 'Memeriksa pembaruan\u2026';
+  const both = await Promise.all([slFetchLatest(), slInstalledBuild()]);
+  const info = both[0], inst = both[1];
+  if (!info) {
+    if (manual) { toast('Tidak bisa memeriksa pembaruan \u2014 periksa koneksi internet', 'warn', 3200); if (statusEl) statusEl.textContent = 'Pemeriksaan gagal (offline?). Coba lagi nanti.'; }
+    return;
+  }
+  if (!inst) { if (manual) toast('Info versi hanya tersedia di aplikasi Android', 'warn', 3200); return; }
+  const remote = parseInt(info.versionCode, 10);
+  const minReq = parseInt(info.minVersionCode || '1', 10);
+  if (remote > inst.build) {
+    if (statusEl) statusEl.textContent = 'Versi baru tersedia: v' + (info.versionName || remote) + '. Ketuk Perbarui Sekarang pada banner di daftar chat.';
+    if (minReq > inst.build) slShowUpdateRequired(info);
+    else {
+      const dismissed = parseInt(localStorage.getItem('sl3_update_dismissed') || '0', 10);
+      if (manual || dismissed !== remote) slShowUpdateBanner(info);
+    }
+    if (manual) toast('\u2b06 Versi baru tersedia: v' + (info.versionName || remote), 'success');
+  } else {
+    const b = $('update-banner'); if (b) b.style.display = 'none';
+    if (statusEl) statusEl.textContent = 'Sudah versi terbaru (v' + (inst.name || inst.build) + ').';
+    if (manual) toast('\u2713 Aplikasi sudah versi terbaru', 'success');
+  }
+}
+function slMaybeAutoCheck() {
+  try {
+    const last = parseInt(localStorage.getItem('sl3_update_lastcheck') || '0', 10);
+    if (Date.now() - last < 24 * 3600 * 1000) return;
+    localStorage.setItem('sl3_update_lastcheck', String(Date.now()));
+    slCheckUpdate(false);
+  } catch {}
+}
+async function slFillVersionLabel() {
+  const el = $('app-version-label'); if (!el) return;
+  const inst = await slInstalledBuild();
+  el.textContent = inst ? ('Silent Line v' + (inst.name || '?') + ' (build ' + inst.build + ')') : 'Silent Line (pratinjau web)';
 }
 
 function wireV3() {
@@ -3831,6 +3948,11 @@ function wireV3() {
   on('btn-panic-profile', 'click', goCalc);
   on('btn-goto-profile', 'click', () => { fillProfile(); showScreen('profile'); });
   on('btn-profile-back', 'click', enterHome);
+  on('btn-check-update', 'click', () => slCheckUpdate(true));
+  on('btn-update-now', 'click', slOpenUpdate);
+  on('btn-update-later', 'click', () => { if (slPendingUpdate) { try { localStorage.setItem('sl3_update_dismissed', String(parseInt(slPendingUpdate.versionCode, 10))); } catch {} } const b = $('update-banner'); if (b) b.style.display = 'none'; });
+  on('btn-update-req-now', 'click', slOpenUpdate);
+  on('btn-update-req-later', 'click', () => { const m = $('modal-update-required'); if (m) m.classList.remove('show'); });
   on('btn-copy-pin', 'click', () => navigator.clipboard.writeText(state.pin || '').then(() => toast('📋 PIN dicopy', 'success')));
   on('btn-copy-pin2', 'click', () => navigator.clipboard.writeText(state.pin || '').then(() => toast('📋 PIN dicopy', 'success')));
   const share = () => { const t = 'PIN Silent Line saya: ' + (state.pin || ''); if (navigator.share) navigator.share({ text: t }).catch(() => {}); else navigator.clipboard.writeText(t).then(() => toast('📋 PIN dicopy', 'success')); };

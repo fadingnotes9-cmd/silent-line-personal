@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Silent Line 3.0 — PIN Edition | Chat Rahasia Bersamaran Kalkulator</title>
+<meta name="description" content="Silent Line 3.0 — PIN Edition: aplikasi chat rahasia yang bersamaran sebagai kalkulator. Sekali beli Rp79.000, aktif permanen. Bicara aman, tanpa jejak di permukaan.">
+<!-- ============================================================
+     GANTI NOMOR WA DI SINI: ubah nilai WA_NUMBER pada <script>
+     di bawah (satu-satunya tempat nomor WA ditulis di file ini).
+     Format: kode negara tanpa "+" — contoh: 6281234567890
+     ============================================================ -->
+<script>
+  var WA_NUMBER = 'WA_NUMBER_PENDING'; // <-- GANTI NOMOR WA DI SINI
+  var WA_TEXT = 'Halo, saya mau beli lisensi Silent Line 3.0';
+</script>
+<style>
+  :root{
+    --bg:#0F141B; --card:#171E27; --card2:#1D2634; --line:#26303F;
+    --text:#E8EEF5; --muted:#93A3B8; --accent:#2E7CF6; --accent2:#35A2FF;
+    --ok:#3ECF8E; --warn:#F5A524; --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent2)}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;z-index:50;background:rgba(15,20,27,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:14px;padding:14px 0}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:.3px;color:var(--text);text-decoration:none}
+  .logo .dot{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#1559B8);display:flex;align-items:center;justify-content:center;font-size:18px}
+  .nav .sp{flex:1}
+  .nav a.link{color:var(--muted);text-decoration:none;font-size:14.5px;font-weight:600}
+  .nav a.link:hover{color:var(--text)}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;text-decoration:none;font-weight:700;font-size:15.5px;padding:13px 22px;border-radius:14px;transition:transform .08s ease, box-shadow .2s ease}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#1B63CE);color:#fff;box-shadow:0 8px 24px rgba(46,124,246,.35)}
+  .btn-wa{background:#1FA855;color:#fff;box-shadow:0 8px 24px rgba(31,168,85,.30)}
+  .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  .btn-sm{padding:9px 16px;font-size:14px;border-radius:11px}
+  /* HERO */
+  .hero{padding:64px 0 30px;text-align:center}
+  .badge{display:inline-block;background:rgba(46,124,246,.14);color:var(--accent2);border:1px solid rgba(46,124,246,.4);font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;letter-spacing:.4px}
+  .hero h1{font-size:clamp(32px,6vw,54px);line-height:1.12;font-weight:900;margin:20px 0 6px}
+  .hero h1 .grad{background:linear-gradient(90deg,var(--accent2),#7CC0FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .edition{font-size:clamp(17px,3vw,22px);color:var(--muted);font-weight:600}
+  .hero p.lead{max-width:640px;margin:20px auto 0;color:#C4D2E2;font-size:clamp(15.5px,2.4vw,18px)}
+  .hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+  .hero .note{margin-top:14px;color:var(--muted);font-size:13.5px}
+  /* PIN CARD VISUAL */
+  .stage{display:flex;justify-content:center;margin:44px 0 6px;perspective:900px}
+  .pincard{width:min(430px,100%);background:linear-gradient(150deg,#1B2534,#131A24);border:1px solid var(--line);border-radius:20px;padding:22px;text-align:left;box-shadow:0 30px 60px rgba(0,0,0,.5);transform:rotateX(4deg)}
+  .pincard .lbl{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:700}
+  .pincard .row{display:flex;gap:18px;align-items:center;margin-top:12px}
+  .pincard .row>div:first-child{flex:1;min-width:0}
+  .pincard .pin{font-size:clamp(24px,6vw,32px);font-weight:900;letter-spacing:1.5px}
+  .pincard .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .qrbox{background:#fff;border-radius:12px;padding:7px;width:104px;height:104px;flex-shrink:0}
+  .qrbox svg{width:100%;height:100%;display:block}
+  .calc{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .calc span{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:5px 0;width:38px;text-align:center;font-weight:700;color:#C4D2E2;font-size:14px}
+  .calc span.eq{background:var(--accent);color:#fff;border-color:var(--accent)}
+  /* VERSION STRIP */
+  .verstrip{max-width:640px;margin:26px auto 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;display:flex;gap:12px;align-items:center;text-align:left}
+  .verstrip .ic{font-size:22px}
+  .verstrip .t{font-weight:700;font-size:15px}
+  .verstrip .s{color:var(--muted);font-size:13.5px}
+  /* SECTIONS */
+  section{padding:52px 0 8px}
+  h2{font-size:clamp(24px,4vw,32px);font-weight:800;text-align:center;margin-bottom:8px}
+  .sub{text-align:center;color:var(--muted);max-width:620px;margin:0 auto 30px;font-size:15.5px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .feat .ic{font-size:28px;margin-bottom:10px}
+  .feat h3{font-size:17px;margin-bottom:6px}
+  .feat p{color:var(--muted);font-size:14.5px}
+  /* PRICE */
+  .price-card{max-width:520px;margin:0 auto;background:linear-gradient(160deg,#1B2534,#141B26);border:1.5px solid var(--accent);border-radius:20px;padding:30px 26px;text-align:center;box-shadow:0 24px 50px rgba(46,124,246,.18)}
+  .price-card .old{color:var(--muted);text-decoration:line-through;font-size:16px}
+  .price-card .amount{font-size:46px;font-weight:900;line-height:1.1;margin:4px 0}
+  .price-card .per{color:var(--ok);font-weight:800;letter-spacing:1px;font-size:14px}
+  .price-card ul{list-style:none;text-align:left;max-width:340px;margin:20px auto;color:#C4D2E2;font-size:15px}
+  .price-card ul li{padding:5px 0 5px 28px;position:relative}
+  .price-card ul li::before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:900}
+  /* STEPS */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:step}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .step .n{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+  .step h3{font-size:16.5px;margin-bottom:6px}
+  .step p{color:var(--muted);font-size:14.5px}
+  .guide{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px}
+  .guide ol{margin-left:20px;color:#C4D2E2;font-size:15px}
+  .guide ol li{padding:4px 0}
+  .guide .warn{margin-top:14px;background:rgba(245,165,36,.1);border:1px solid rgba(245,165,36,.45);color:#FBD38D;border-radius:12px;padding:10px 14px;font-size:14px}
+  /* FAQ */
+  .faq{max-width:760px;margin:0 auto}
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:700;font-size:15.5px}
+  details p{color:var(--muted);font-size:14.5px;margin-top:8px}
+  footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 40px;text-align:center;color:var(--muted);font-size:13.5px}
+  @media (max-width:820px){ .grid{grid-template-columns:repeat(2,1fr)} .steps{grid-template-columns:1fr} }
+  @media (max-width:560px){ .grid{grid-template-columns:1fr} .hero{padding-top:44px} .nav a.link{display:none} }
+  @media (max-width:420px){ .pincard .row{flex-direction:column;align-items:flex-start} .pincard .qrbox{align-self:center} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#"><span class="dot">🤫</span> Silent Line</a>
+    <span class="sp"></span>
+    <a class="link" href="#fitur">Fitur</a>
+    <a class="link" href="#harga">Harga</a>
+    <a class="link" href="#pasang">Cara Pasang</a>
+    <a class="link" href="#faq">FAQ</a>
+    <a class="btn btn-primary btn-sm" href="SilentLine.apk" download>⬇ Unduh</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <span class="badge">APLIKASI CHAT RAHASIA · ANDROID</span>
+    <h1>Silent Line <span class="grad">3.0</span></h1>
+    <div class="edition">— PIN Edition —</div>
+    <p class="lead">Di luar, aplikasi ini cuma kalkulator biasa. Di tangan orang yang tahu kodenya, ia berubah menjadi jalur komunikasi paling pribadi yang pernah kamu miliki. <strong>Bicara aman, tanpa jejak di permukaan.</strong></p>
+    <div class="cta">
+      <a class="btn btn-primary" href="SilentLine.apk" download>⬇ Unduh APK Gratis</a>
+      <a class="btn btn-wa wa-buy" href="#" target="_blank" rel="noopener">💬 Beli Lisensi via WhatsApp</a>
+    </div>
+    <p class="note">APK-nya gratis diunduh — yang dibeli adalah <strong>kunci lisensi</strong> untuk mengaktifkannya. Tanpa lisensi aktif, aplikasi tetap kalkulator biasa.</p>
+
+    <div class="stage">
+      <div class="pincard">
+        <div class="lbl">PIN SILENT LINE SAYA</div>
+        <div class="row">
+          <div>
+            <div class="pin">SL-••••••••</div>
+            <div class="sub">Bukan nomor HP, bukan nama asli.<br>Hanya PIN yang kamu bagikan ke orang yang kamu percaya.</div>
+          </div>
+          <div class="qrbox" aria-hidden="true">
+            <svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><g fill="#10161E"><rect x="6" y="6" width="24" height="24"/><rect x="70" y="6" width="24" height="24"/><rect x="6" y="70" width="24" height="24"/><rect x="12" y="12" width="12" height="12" fill="#fff"/><rect x="76" y="12" width="12" height="12" fill="#fff"/><rect x="12" y="76" width="12" height="12" fill="#fff"/><rect x="16" y="16" width="4" height="4"/><rect x="80" y="16" width="4" height="4"/><rect x="16" y="80" width="4" height="4"/><rect x="40" y="8" width="6" height="6"/><rect x="52" y="14" width="6" height="6"/><rect x="44" y="26" width="6" height="6"/><rect x="8" y="42" width="6" height="6"/><rect x="22" y="48" width="6" height="6"/><rect x="40" y="42" width="6" height="6"/><rect x="58" y="48" width="6" height="6"/><rect x="76" y="42" width="6" height="6"/><rect x="88" y="54" width="6" height="6"/><rect x="14" y="60" width="6" height="6"/><rect x="48" y="62" width="6" height="6"/><rect x="66" y="58" width="6" height="6"/><rect x="40" y="76" width="6" height="6"/><rect x="58" y="82" width="6" height="6"/><rect x="78" y="74" width="6" height="6"/><rect x="88" y="86" width="6" height="6"/></g></svg>
+          </div>
+        </div>
+        <div class="calc"><span>7</span><span>8</span><span>9</span><span>÷</span><span>4</span><span>5</span><span>6</span><span>×</span><span>1</span><span>2</span><span>3</span><span class="eq">=</span></div>
+      </div>
+    </div>
+
+    <div class="verstrip">
+      <div class="ic">🆕</div>
+      <div>
+        <div class="t" id="ver-title">Versi terbaru: memuat…</div>
+        <div class="s" id="ver-notes">Menghubungi server versi…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FITUR -->
+  <section id="fitur">
+    <h2>Rahasia, dari Luar Sampai Dalam</h2>
+    <p class="sub">Semua yang kamu butuhkan untuk bicara privat — tanpa satu pun tanda di permukaan HP-mu.</p>
+    <div class="grid">
+      <div class="feat"><div class="ic">🧮</div><h3>Samaran Kalkulator</h3><p>Aplikasi tampil dan berfungsi sebagai kalkulator sungguhan. Chat hanya terbuka setelah kamu memasukkan kode rahasiamu sendiri.</p></div>
+      <div class="feat"><div class="ic">🔑</div><h3>PIN &amp; Kode QR</h3><p>Identitasmu hanya PIN Silent Line — tanpa nomor HP, tanpa nama asli. Tambah kontak lewat PIN atau pindai QR, selalu dengan persetujuan dua pihak.</p></div>
+      <div class="feat"><div class="ic">🔒</div><h3>Terenkripsi Ujung-ke-Ujung</h3><p>Semua chat 1-lawan-1 terenkripsi. Hanya kamu dan lawan bicaramu yang bisa membaca isinya — server pun tidak.</p></div>
+      <div class="feat"><div class="ic">📳</div><h3>PING — Perhatian Segera</h3><p>Pesan khusus yang bergetar kuat dan melompat ke paling atas daftar chat. Tetap sopan: ada jeda antar-PING dan bisa dimute per kontak.</p></div>
+      <div class="feat"><div class="ic">🛡️</div><h3>Anti-Screenshot &amp; Tombol Panik</h3><p>Layar chat tidak bisa di-screenshot. Ada yang mengintip? Satu ketukan tombol panik mengembalikan semuanya jadi kalkulator biasa.</p></div>
+      <div class="feat"><div class="ic">👁️</div><h3>Privasi di Tanganmu</h3><p>Atur sendiri: terakhir dilihat, tanda dibaca (D/R), dan PING. Tarik pesan yang salah kirim, buat ruang grup kecil, dan kirim broadcast ke kontakmu.</p></div>
+    </div>
+  </section>
+
+  <!-- HARGA -->
+  <section id="harga">
+    <h2>Sekali Beli. Aktif Permanen.</h2>
+    <p class="sub">Tidak ada langganan, tidak ada biaya bulanan, tidak ada perpanjangan. Verifikasi cukup sekali saat aktivasi pertama — setelah itu tidak ada gangguan apa pun.</p>
+    <div class="price-card">
+      <div class="old">Harga normal Rp149.000</div>
+      <div class="amount">Rp79.000</div>
+      <div class="per">PER LISENSI · SEKALI BAYAR · PERMANEN</div>
+      <ul>
+        <li>1 lisensi untuk 1 HP — aktif selamanya</li>
+        <li>Pindah HP <strong>gratis</strong> lewat penjual, PIN &amp; kontak tetap sama</li>
+        <li>Semua update aplikasi gratis selamanya</li>
+        <li>Sepasang (2 lisensi) cukup Rp158.000</li>
+      </ul>
+      <a class="btn btn-wa wa-buy" href="#" target="_blank" rel="noopener" style="width:100%;justify-content:center">💬 Beli Sekarang via WhatsApp</a>
+      <p style="color:var(--muted);font-size:13px;margin-top:12px">Balasan cepat di jam kerja. Kunci lisensi dikirim setelah pembayaran terkonfirmasi.</p>
+    </div>
+  </section>
+
+  <!-- CARA BELI -->
+  <section id="beli">
+    <h2>Cara Beli — 3 Langkah</h2>
+    <p class="sub">Dari chat WhatsApp sampai chat rahasia pertamamu, tidak sampai lima menit.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Chat Penjual</h3><p>Ketuk tombol WhatsApp di halaman ini, sampaikan mau beli lisensi Silent Line 3.0, dan lakukan pembayaran sesuai petunjuk penjual.</p></div>
+      <div class="step"><div class="n">2</div><h3>Terima Kunci Lisensi</h3><p>Kamu menerima kunci berbentuk <strong>SL-XXXX-XXXX-XXXX</strong>. Simpan kunci ini baik-baik — inilah “kunci rumah”-mu.</p></div>
+      <div class="step"><div class="n">3</div><h3>Unduh &amp; Aktifkan</h3><p>Unduh APK dari halaman ini, pasang, buka kalkulator, masukkan kode rahasiamu, lalu aktifkan kunci lisensimu. PIN pribadimu langsung terbit.</p></div>
+    </div>
+  </section>
+
+  <!-- CARA PASANG -->
+  <section id="pasang">
+    <h2>Panduan Pasang di Android</h2>
+    <p class="sub">Silent Line tidak ada di Play Store — memang disengaja, demi kerahasiaan. Pasangnya mudah:</p>
+    <div class="guide">
+      <ol>
+        <li>Ketuk tombol <strong>Unduh APK Gratis</strong> di atas. File bernama <strong>SilentLine.apk</strong> akan tersimpan di HP-mu.</li>
+        <li>Buka file tersebut dari folder Unduhan / notifikasi unduhan.</li>
+        <li>Bila muncul peringatan “sumber tidak dikenal”, ketuk <strong>Setelan → Izinkan dari sumber ini</strong>, lalu kembali dan lanjutkan pemasangan. Ini wajar untuk semua aplikasi di luar Play Store.</li>
+        <li>Ketuk <strong>Pasang</strong>, tunggu selesai, lalu buka aplikasinya — yang muncul adalah kalkulator.</li>
+        <li>Masukkan kode rahasiamu di kalkulator untuk membuka pintu masuk, lalu aktifkan kunci lisensimu.</li>
+      </ol>
+      <div class="warn">⚠️ Unduh APK <strong>hanya dari halaman ini</strong>. File dari sumber lain bisa saja palsu atau sudah diubah — penjual tidak bertanggung jawab atas APK dari luar situs resmi ini.</div>
+    </div>
+  </section>
+
+  <!-- UPDATE -->
+  <section id="update">
+    <h2>Update Gratis, Tanpa Repot</h2>
+    <p class="sub">Setiap ada versi baru, aplikasi akan menawarkannya sendiri — tinggal ketuk <strong>Perbarui</strong>, unduh dari halaman ini, dan pasang menimpa yang lama. Chat, PIN, dan lisensimu <strong>tidak hilang</strong>. Kamu juga bisa memeriksa manual lewat menu Profil → Periksa Pembaruan di dalam aplikasi.</p>
+    <div style="text-align:center"><a class="btn btn-primary" href="SilentLine.apk" download>⬇ Unduh Versi Terbaru</a></div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <h2>Sering Ditanyakan</h2>
+    <p class="sub">Tidak menemukan jawabanmu? Tanya langsung lewat WhatsApp.</p>
+    <div class="faq">
+      <details><summary>Kalau ganti HP, lisensi saya hangus?</summary><p>Tidak. Pindah HP itu <strong>gratis</strong> — hubungi penjual via WhatsApp, lisensimu akan dilepas dari HP lama dan bisa diaktifkan di HP baru. PIN dan kontakmu tetap sama, karena PIN mengikuti lisensimu, bukan HP-mu.</p></details>
+      <details><summary>Apakah ada biaya bulanan atau perpanjangan?</summary><p>Tidak ada. Rp79.000 dibayar <strong>sekali</strong> dan lisensimu aktif permanen, termasuk semua update aplikasi di masa depan.</p></details>
+      <details><summary>Bisa refund?</summary><p>Refund penuh hanya bila APK terbukti tidak bisa dipasang di HP-mu setelah dibantu penjual sampai tuntas. Lisensi yang sudah diaktifkan dan dipakai tidak bisa di-refund.</p></details>
+      <details><summary>Kenapa tidak ada di Play Store?</summary><p>Disengaja. Silent Line adalah alat komunikasi privat yang diedarkan terbatas lewat penjual resmi — tidak dipajang di toko aplikasi publik.</p></details>
+      <details><summary>Apakah chat saya benar-benar tidak bisa dibaca orang lain?</summary><p>Chat 1-lawan-1 terenkripsi ujung-ke-ujung: pesan hanya bisa dibaca di HP kamu dan HP lawan bicaramu. Identitasmu pun hanya PIN — tanpa nomor HP dan tanpa nama asli. Catatan jujur: ruang grup saat ini belum terenkripsi ujung-ke-ujung, dan foto di chat pribadi belum terenkripsi — gunakan dengan bijak.</p></details>
+      <details><summary>Satu lisensi bisa untuk dua HP?</summary><p>Satu lisensi terikat pada satu HP pada satu waktu. Untuk sepasang HP (misalnya kamu dan pasanganmu), beli 2 lisensi — total Rp158.000.</p></details>
+      <details><summary>Bagaimana cara update ke versi terbaru?</summary><p>Aplikasi akan menawarkan update secara otomatis saat versi baru rilis. Kamu juga bisa unduh ulang APK dari halaman ini kapan saja dan pasang menimpanya — data dan lisensimu aman.</p></details>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Silent Line 3.0 — PIN Edition</strong></p>
+    <p>Bicara aman, tanpa jejak di permukaan.</p>
+    <p style="margin-top:8px">© 2026 Silent Line · Halaman resmi unduhan &amp; pembelian lisensi</p>
+  </footer>
+
+</div>
+
+<script>
+  // Tombol beli -> WhatsApp (nomor dari konstanta WA_NUMBER di <head>)
+  (function () {
+    var url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(WA_TEXT);
+    document.querySelectorAll('.wa-buy').forEach(function (a) { a.href = url; });
+  })();
+  // Bagian "Versi terbaru" membaca version.json yang sama dengan aplikasi
+  (function () {
+    var t = document.getElementById('ver-title'), n = document.getElementById('ver-notes');
+    fetch('version.json', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        t.textContent = 'Versi terbaru: Silent Line v' + (j.versionName || j.versionCode);
+        n.textContent = (j.notes || 'Perbaikan dan peningkatan terbaru.') + ' — ketuk Unduh untuk memasang.';
+      })
+      .catch(function () {
+        t.textContent = 'Versi terbaru tersedia di tombol Unduh';
+        n.textContent = 'Informasi versi detail sedang tidak dapat dimuat — APK di tombol Unduh selalu yang paling baru.';
+      });
+  })();
+</script>
+</body>
+</html>
