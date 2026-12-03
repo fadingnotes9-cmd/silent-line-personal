@@ -6,13 +6,12 @@
 <title>Silent Line 3.0 — PIN Edition | Chat Rahasia Bersamaran Kalkulator</title>
 <meta name="description" content="Silent Line 3.0 — PIN Edition: aplikasi chat rahasia yang bersamaran sebagai kalkulator. Sekali beli Rp79.000, aktif permanen. Bicara aman, tanpa jejak di permukaan.">
 <!-- ============================================================
-     GANTI NOMOR WA DI SINI: ubah nilai WA_NUMBER pada <script>
-     di bawah (satu-satunya tempat nomor WA ditulis di file ini).
-     Format: kode negara tanpa "+" — contoh: 6281234567890
+     GANTI USERNAME TELEGRAM DI SINI: ubah nilai TG_USERNAME pada
+     <script> di bawah (satu-satunya tempat username ditulis).
+     Format: username tanpa "@" — contoh: SilentLineStore
      ============================================================ -->
 <script>
-  var WA_NUMBER = 'WA_NUMBER_PENDING'; // <-- GANTI NOMOR WA DI SINI
-  var WA_TEXT = 'Halo, saya mau beli lisensi Silent Line 3.0';
+  var TG_USERNAME = 'TG_USERNAME_PENDING'; // <-- GANTI USERNAME TELEGRAM DI SINI
 </script>
 <style>
   :root{
@@ -127,7 +126,7 @@
     <p class="lead">Di luar, aplikasi ini cuma kalkulator biasa. Di tangan orang yang tahu kodenya, ia berubah menjadi jalur komunikasi paling pribadi yang pernah kamu miliki. <strong>Bicara aman, tanpa jejak di permukaan.</strong></p>
     <div class="cta">
       <a class="btn btn-primary" href="SilentLine.apk" download>⬇ Unduh APK Gratis</a>
-      <a class="btn btn-wa wa-buy" href="#" target="_blank" rel="noopener">💬 Beli Lisensi via WhatsApp</a>
+      <a class="btn btn-wa tg-buy" href="#" target="_blank" rel="noopener">✈️ Beli via Telegram</a>
     </div>
     <p class="note">APK-nya gratis diunduh — yang dibeli adalah <strong>kunci lisensi</strong> untuk mengaktifkannya. Tanpa lisensi aktif, aplikasi tetap kalkulator biasa.</p>
 
@@ -184,7 +183,7 @@
         <li>Semua update aplikasi gratis selamanya</li>
         <li>Sepasang (2 lisensi) cukup Rp158.000</li>
       </ul>
-      <a class="btn btn-wa wa-buy" href="#" target="_blank" rel="noopener" style="width:100%;justify-content:center">💬 Beli Sekarang via WhatsApp</a>
+      <a class="btn btn-wa tg-buy" href="#" target="_blank" rel="noopener" style="width:100%;justify-content:center">✈️ Beli Sekarang via Telegram</a>
       <p style="color:var(--muted);font-size:13px;margin-top:12px">Balasan cepat di jam kerja. Kunci lisensi dikirim setelah pembayaran terkonfirmasi.</p>
     </div>
   </section>
@@ -192,9 +191,9 @@
   <!-- CARA BELI -->
   <section id="beli">
     <h2>Cara Beli — 3 Langkah</h2>
-    <p class="sub">Dari chat WhatsApp sampai chat rahasia pertamamu, tidak sampai lima menit.</p>
+    <p class="sub">Dari chat Telegram sampai chat rahasia pertamamu, tidak sampai lima menit.</p>
     <div class="steps">
-      <div class="step"><div class="n">1</div><h3>Chat Penjual</h3><p>Ketuk tombol WhatsApp di halaman ini, sampaikan mau beli lisensi Silent Line 3.0, dan lakukan pembayaran sesuai petunjuk penjual.</p></div>
+      <div class="step"><div class="n">1</div><h3>Chat Penjual</h3><p>Ketuk tombol Telegram di halaman ini, sampaikan mau beli lisensi Silent Line 3.0, dan lakukan pembayaran sesuai petunjuk penjual.</p></div>
       <div class="step"><div class="n">2</div><h3>Terima Kunci Lisensi</h3><p>Kamu menerima kunci berbentuk <strong>SL-XXXX-XXXX-XXXX</strong>. Simpan kunci ini baik-baik — inilah “kunci rumah”-mu.</p></div>
       <div class="step"><div class="n">3</div><h3>Unduh &amp; Aktifkan</h3><p>Unduh APK dari halaman ini, pasang, buka kalkulator, masukkan kode rahasiamu, lalu aktifkan kunci lisensimu. PIN pribadimu langsung terbit.</p></div>
     </div>
@@ -226,9 +225,9 @@
   <!-- FAQ -->
   <section id="faq">
     <h2>Sering Ditanyakan</h2>
-    <p class="sub">Tidak menemukan jawabanmu? Tanya langsung lewat WhatsApp.</p>
+    <p class="sub">Tidak menemukan jawabanmu? Tanya langsung lewat Telegram.</p>
     <div class="faq">
-      <details><summary>Kalau ganti HP, lisensi saya hangus?</summary><p>Tidak. Pindah HP itu <strong>gratis</strong> — hubungi penjual via WhatsApp, lisensimu akan dilepas dari HP lama dan bisa diaktifkan di HP baru. PIN dan kontakmu tetap sama, karena PIN mengikuti lisensimu, bukan HP-mu.</p></details>
+      <details><summary>Kalau ganti HP, lisensi saya hangus?</summary><p>Tidak. Pindah HP itu <strong>gratis</strong> — hubungi penjual via Telegram, lisensimu akan dilepas dari HP lama dan bisa diaktifkan di HP baru. PIN dan kontakmu tetap sama, karena PIN mengikuti lisensimu, bukan HP-mu.</p></details>
       <details><summary>Apakah ada biaya bulanan atau perpanjangan?</summary><p>Tidak ada. Rp79.000 dibayar <strong>sekali</strong> dan lisensimu aktif permanen, termasuk semua update aplikasi di masa depan.</p></details>
       <details><summary>Bisa refund?</summary><p>Refund penuh hanya bila APK terbukti tidak bisa dipasang di HP-mu setelah dibantu penjual sampai tuntas. Lisensi yang sudah diaktifkan dan dipakai tidak bisa di-refund.</p></details>
       <details><summary>Kenapa tidak ada di Play Store?</summary><p>Disengaja. Silent Line adalah alat komunikasi privat yang diedarkan terbatas lewat penjual resmi — tidak dipajang di toko aplikasi publik.</p></details>
@@ -247,10 +246,10 @@
 </div>
 
 <script>
-  // Tombol beli -> WhatsApp (nomor dari konstanta WA_NUMBER di <head>)
+  // Tombol beli -> Telegram (username dari konstanta TG_USERNAME di <head>)
   (function () {
-    var url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(WA_TEXT);
-    document.querySelectorAll('.wa-buy').forEach(function (a) { a.href = url; });
+    var url = 'https://t.me/' + TG_USERNAME;
+    document.querySelectorAll('.tg-buy').forEach(function (a) { a.href = url; });
   })();
   // Bagian "Versi terbaru" membaca version.json yang sama dengan aplikasi
   (function () {
