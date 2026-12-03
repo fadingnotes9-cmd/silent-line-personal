@@ -4940,8 +4940,15 @@ $('sheet-clear').onclick = () => {
     if (!state.isCreator) return toast('Hanya pembuat room yang bisa', 'error');
     if (!confirm('⚠️ Hapus SEMUA chat di room ini?')) return;
     if (!confirm('Konfirmasi sekali lagi.')) return;
-    await remove(ref(db, `${cp()}/messages`));
-    toast('🗑 Semua chat dihapus', 'success');
+    // v5.7.1 (audit final): hapus PER PESAN — rules tidak pernah memberi
+    // izin hapus node induk messages sekaligus; cara lama selalu ditolak
+    // server (401) sehingga tombol ini tidak pernah benar-benar bekerja.
+    try {
+      const snap = await snapOnce(ref(db, `${cp()}/messages`));
+      const keys = snap.exists() ? Object.keys(snap.val() || {}) : [];
+      await Promise.all(keys.map(k => remove(ref(db, `${cp()}/messages/${k}`))));
+      toast('🗑 Semua chat dihapus', 'success');
+    } catch (e) { toast('Gagal menghapus chat — coba lagi', 'error'); }
   }, 200);
 };
 
