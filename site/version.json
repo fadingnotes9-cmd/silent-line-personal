@@ -1,0 +1,7 @@
+{
+  "versionCode": 7,
+  "versionName": "3.0.7",
+  "apkUrl": "SilentLine.apk",
+  "notes": "Silent Line 3.0 v5.7 (audit final): tarik pesan & hapus chat kini benar-benar bekerja, pesan terhapus tersapu fisik dari server, header chat bersih, PIN hanya di tab Profil",
+  "minVersionCode": 1
+}

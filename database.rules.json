@@ -35,7 +35,7 @@
         "messages": {
           "$msgId": {
             ".validate": "newData.hasChildren(['text', 'timestamp', 'deviceId', 'senderName'])",
-            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true && (newData.exists() || data.exists())",
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true && ((newData.exists() && !root.child('dm').child($dmId).child('blockedBy').exists()) || (!newData.exists() && data.exists()))",
             "deviceId": {
               ".validate": "newData.isString()"
             },
@@ -81,6 +81,24 @@
         "typing": {
           "$deviceId": {
             ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('dm').child($dmId).child('members').child(root.child('users').child(auth.uid).child('pin').val()).val() === true"
+          }
+        },
+        "cleared": {
+          "$pin": {
+            ".validate": "newData.isNumber()",
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('users').child(auth.uid).child('pin').val() === $pin"
+          }
+        },
+        "hidden": {
+          "$pin": {
+            ".validate": "newData.isNumber()",
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('users').child(auth.uid).child('pin').val() === $pin"
+          }
+        },
+        "blockedBy": {
+          "$pin": {
+            ".validate": "newData.isBoolean()",
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('users').child(auth.uid).child('pin').val() === $pin"
           }
         }
       }
@@ -232,6 +250,12 @@
         "typing": {
           "$deviceId": {
             ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('rooms').child($code).child('meta').exists()"
+          }
+        },
+        "cleared": {
+          "$deviceId": {
+            ".validate": "newData.isNumber()",
+            ".write": "auth != null && root.child('users').child(auth.uid).child('licenseKey').exists() && root.child('users').child(auth.uid).child('deviceId').val() === $deviceId"
           }
         }
       }

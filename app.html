@@ -517,6 +517,11 @@ body{height:100dvh}
   .login-wrap{padding-top:calc(14px + env(safe-area-inset-top,0px))}
   .login-logo{width:52px;height:52px;font-size:20px}
 }
+/* — v5.7: batu-nisan pesan ditarik + item menu berbahaya — */
+.msg.retracted{background:transparent;border:1.5px dashed var(--border,#2A3B52);color:var(--muted);font-style:italic;font-size:13.5px;padding:9px 13px}
+.msg.retracted .meta{font-style:normal}
+.sheet-item .label.danger{color:#FF7A7A}
+.list-item .pinmark{margin-left:auto;font-size:14px;flex-shrink:0}
 </style>
 <!-- __globalErrorHandler -->
 <script>
@@ -592,19 +597,6 @@ window.addEventListener('unhandledrejection', function(e) {
       <button class="hbtn" id="btn-goto-profile" title="Profil & PIN Saya">👤</button>
       <button class="hbtn" id="btn-panic-home" title="Panik — kembali ke kalkulator">🧮</button>
     </div>
-    <div style="padding:14px 14px 0;flex-shrink:0">
-      <div class="pin-hero">
-        <div style="flex:1;min-width:0">
-          <div class="pin-lbl">PIN SAYA</div>
-          <div class="pin-code" id="home-pin">SL-········</div>
-          <div class="pin-actions">
-            <button class="chip-btn" id="btn-copy-pin">Salin</button>
-            <button class="chip-btn ghost" id="btn-share-pin">Bagikan</button>
-          </div>
-        </div>
-        <div class="qrbox" id="home-qr"></div>
-      </div>
-    </div>
     <div class="navtabs">
       <button class="active" data-nav="chats">Chat</button>
       <button data-nav="contacts">Kontak</button>
@@ -639,6 +631,8 @@ window.addEventListener('unhandledrejection', function(e) {
       <div class="sec-lbl">Semua Kontak</div>
       <div id="contacts-list"></div>
       <div class="helper">Tekan lama kontak untuk Blokir. Tombol 🔔/🔕 mengatur PING per kontak.</div>
+      <div class="sec-lbl">Diblokir</div>
+      <div id="blocked-list"></div>
     </div>
     <div class="panel" id="panel-rooms">
       <div class="rem-rooms" id="rem-rooms" style="display:none;">
@@ -712,7 +706,6 @@ window.addEventListener('unhandledrejection', function(e) {
     <div class="offline-banner" id="offline-banner">⚠ Tidak ada koneksi — pesan akan dikirim saat online</div>
     <div class="header" data-exit="1">
       <button class="hbtn" id="btn-back-calc">←</button>
-      <div class="h-avatar" id="chat-avatar">R</div>
       <div class="h-info">
         <div class="h-title" id="chat-title">Room</div>
         <div class="h-sub" id="chat-sub">0 online</div>
@@ -743,11 +736,19 @@ window.addEventListener('unhandledrejection', function(e) {
   <div class="sheet-title">Menu Percakapan</div>
   <button class="sheet-item" id="sheet-info">
     <div class="si-icon blue">ℹ️</div>
-    <div class="label">Info Room<div class="sub">Kode room & daftar device</div></div>
+    <div class="label"><span id="sheet-info-label">Info Room</span><div class="sub" id="sheet-info-sub">Kode room & daftar device</div></div>
+  </button>
+  <button class="sheet-item" id="sheet-clear-mine">
+    <div class="si-icon orange">🧹</div>
+    <div class="label">Bersihkan Chat<div class="sub">Hapus riwayat untuk saya saja — di sisi lawan tetap utuh</div></div>
   </button>
   <button class="sheet-item" id="sheet-clear" style="display:none">
     <div class="si-icon red">🧹</div>
-    <div class="label">Hapus Semua Chat<div class="sub">Hapus permanen (hanya pembuat room)</div></div>
+    <div class="label">Hapus Semua Chat<div class="sub">Hapus permanen untuk SEMUA anggota (hanya pembuat room)</div></div>
+  </button>
+  <button class="sheet-item" id="sheet-delete">
+    <div class="si-icon red">🗑</div>
+    <div class="label danger">Hapus Chat<div class="sub">Hilangkan dari daftar chat saya — muncul lagi bila ada pesan baru</div></div>
   </button>
   <div class="sheet-divider"></div>
   <button class="sheet-item" id="sheet-leave">
@@ -759,6 +760,48 @@ window.addEventListener('unhandledrejection', function(e) {
     <div class="label">Kembali ke Kalkulator<div class="sub">Keluar total dari aplikasi</div></div>
   </button>
   <button class="sheet-item" id="sheet-cancel" style="justify-content:center;color:var(--t2);margin-top:8px">
+    <div class="label" style="text-align:center">Batal</div>
+  </button>
+</div>
+
+<div class="sheet-overlay" id="msg-overlay"></div>
+<div class="sheet" id="msg-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title">Pesan</div>
+  <button class="sheet-item" id="msg-reply">
+    <div class="si-icon blue">↩</div>
+    <div class="label">Balas<div class="sub">Kutip pesan ini</div></div>
+  </button>
+  <button class="sheet-item" id="msg-copy">
+    <div class="si-icon blue">⧉</div>
+    <div class="label">Salin Teks<div class="sub">Salin isi pesan ke clipboard</div></div>
+  </button>
+  <button class="sheet-item" id="msg-retract" style="display:none">
+    <div class="si-icon red">🗑</div>
+    <div class="label danger">Tarik Pesan<div class="sub">Isi pesan dihapus untuk semua orang</div></div>
+  </button>
+  <button class="sheet-item" id="msg-cancel" style="justify-content:center;color:var(--t2);margin-top:8px">
+    <div class="label" style="text-align:center">Batal</div>
+  </button>
+</div>
+
+<div class="sheet-overlay" id="list-overlay"></div>
+<div class="sheet" id="list-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-title" id="list-sheet-title">Percakapan</div>
+  <button class="sheet-item" id="list-pin">
+    <div class="si-icon blue">📌</div>
+    <div class="label"><span id="list-pin-label">Sematkan ke Atas</span><div class="sub">Tahan percakapan ini di urutan teratas daftar</div></div>
+  </button>
+  <button class="sheet-item" id="list-clear">
+    <div class="si-icon orange">🧹</div>
+    <div class="label">Bersihkan Chat<div class="sub">Hapus riwayat untuk saya saja — di sisi lawan tetap utuh</div></div>
+  </button>
+  <button class="sheet-item" id="list-delete">
+    <div class="si-icon red">🗑</div>
+    <div class="label danger">Hapus Chat<div class="sub">Hilangkan dari daftar — muncul lagi bila ada pesan baru</div></div>
+  </button>
+  <button class="sheet-item" id="list-cancel" style="justify-content:center;color:var(--t2);margin-top:8px">
     <div class="label" style="text-align:center">Batal</div>
   </button>
 </div>
@@ -3107,7 +3150,7 @@ var qrcode = function() {
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js';
 import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js';
 import {
-  getDatabase, ref, push, onChildAdded, onChildRemoved, onValue, set, remove, update,
+  getDatabase, ref, push, onChildAdded, onChildChanged, onChildRemoved, onValue, set, remove, update,
   onDisconnect, query, orderByChild, limitToLast, serverTimestamp, get,
   goOffline, goOnline
 } from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-database.js';
@@ -3273,8 +3316,10 @@ function renderRemembered() {
     item.innerHTML = `<div class="icon">${r.code.charAt(0)}</div><div class="info"><div class="code">${esc(r.code)}</div><div class="meta">${esc(r.name || 'Anonim')} ${r.isCreator ? '· Pemilik' : ''}</div></div><button class="del" data-del="${esc(r.code)}">✕</button>`;
     item.onclick = (e) => {
       if (e.target.dataset.del) return;
+      // v5.7: perbaiki jalur mati model lama (tombol tab ".tabs" warisan
+      // v4 sudah tidak ada di 3.0 — klik melempar error). Langsung gabung.
       $('join-room').value = r.code; $('join-name').value = r.name || '';
-      document.querySelector('.tabs button[data-tab="join"]').click();
+      joinGroup();
     };
     item.querySelector('[data-del]').onclick = (e) => {
       e.stopPropagation();
@@ -3312,6 +3357,27 @@ function showScreen(n) {
 state.convKind = null; state.peer = null; state.pin = null;
 state.activation = null; state.contacts = {}; state.pingLast = {};
 state.mutedPing = new Set(JSON.parse(localStorage.getItem('sl3_ping_muted') || '[]'));
+// v5.7 — penanda tampilan per-pengguna (bersihkan/hapus chat), sematan daftar,
+// dan konteks menu pesan/daftar. Penanda server: dm/{id}/cleared/{pin},
+// dm/{id}/hidden/{pin}, rooms/{code}/cleared/{deviceId} (rules 3.2).
+state.view = { clearedBefore: 0, hiddenAt: 0 };
+state.chatMeta = {}; // dmId -> { cleared: 0, hidden: 0 }
+state.pinnedChats = new Set(JSON.parse(localStorage.getItem('sl3_pinned_chats') || '[]'));
+state.enteredAt = 0; state.presCount = 0; state.peerOnline = false; state.peerLastSeen = 0;
+state.msgMenu = null; state.listMenu = null;
+function savePinnedChats() { try { localStorage.setItem('sl3_pinned_chats', JSON.stringify([...state.pinnedChats])); } catch {} }
+function viewKey() { return state.convKind === 'dm' ? state.pin : state.info.deviceId; }
+function chatSubEl() { return $('chat-sub'); }
+function updateChatSub() {
+  const el = chatSubEl(); if (!el) return;
+  if (state.convKind === 'dm') {
+    if (state.peerOnline) el.textContent = 'Online';
+    else if (state.peerLastSeen) { const d = new Date(state.peerLastSeen); el.textContent = 'Terakhir dilihat ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    else el.textContent = 'Offline';
+  } else {
+    el.textContent = (state.presCount || 0) + ' online';
+  }
+}
 
 function cp() { return state.convKind === 'dm' ? 'dm/' + state.room : 'rooms/' + state.room; }
 function initials(n) { return String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?'; }
@@ -3577,6 +3643,65 @@ function deliverMessage(convPath, payload) {
     .then(out => push(ref(db, convPath + '/messages'), out));
 }
 
+// ============================================================
+// v5.7 — BERSIHKAN / HAPUS CHAT dengan penyapuan fisik (addendum
+// Bagus 3 Des 08:00: pesan terhapus TIDAK boleh menumpuk di
+// Firebase). Semantik:
+//  - Bersihkan = tulis penanda cleared/{saya}; tampilan saya
+//    menyembunyikan pesan <= penanda; sisi lawan TIDAK berubah.
+//  - Sapuan fisik: pesan yang cakupannya sudah dibersihkan OLEH
+//    KEDUA sisi (ts <= min(cleared kedua pihak)) dihapus fisik
+//    oleh pihak yang membersihkan terakhir. Bukti hitung node
+//    dicatat di AUDIT-FINAL-3.0.md.
+//  - Hapus chat (daftar) = hidden/{saya} + cleared/{saya}; baris
+//    hilang sampai ada pesan baru (ts > hidden).
+//  - Grup: penanda per-pengguna hanya untuk tampilan; sapuan
+//    fisik grup tetap lewat "Hapus Semua Chat" pembuat room.
+// ============================================================
+async function sweepConversation(convPath, kind) {
+  if (kind !== 'dm') return 0;
+  try {
+    const clearedSnap = await snapOnce(ref(db, convPath + '/cleared'));
+    const cleared = clearedSnap.val() || {};
+    const vals = Object.values(cleared).filter(v => typeof v === 'number' && v > 0);
+    if (vals.length < 2) return 0; // sapuan hanya bila KEDUA sisi sudah membersihkan
+    const cutoff = Math.min(...vals);
+    const msgsSnap = await snapOnce(ref(db, convPath + '/messages'));
+    if (!msgsSnap || !msgsSnap.exists || !msgsSnap.exists()) return 0;
+    const jobs = [];
+    msgsSnap.forEach(c => { if (((c.val() && c.val().timestamp) || 0) <= cutoff) jobs.push(remove(c.ref)); });
+    await Promise.allSettled(jobs);
+    const rrSnap = await snapOnce(ref(db, convPath + '/readReceipts'));
+    const rr = (rrSnap && rrSnap.val()) || {};
+    const rrJobs = [];
+    for (const [dev, v] of Object.entries(rr)) if (((v && v.lastRead) || 0) <= cutoff) rrJobs.push(remove(ref(db, convPath + '/readReceipts/' + dev)));
+    await Promise.allSettled(rrJobs);
+    return jobs.length;
+  } catch (e) { console.warn('sapuan fisik gagal', e); return 0; }
+}
+
+// Terapkan penanda cleared pada tampilan percakapan yang sedang terbuka.
+function applyClearedToView(t) {
+  state.view.clearedBefore = t;
+  document.querySelectorAll('#messages .msg-wrapper').forEach(w => { if ((+w.dataset.ts || 0) <= t) w.remove(); });
+}
+
+async function clearChatMine(convPath, kind) {
+  const t = Date.now();
+  const key = kind === 'dm' ? state.pin : state.info.deviceId;
+  await set(ref(db, convPath + '/cleared/' + key), t);
+  return sweepConversation(convPath, kind);
+}
+
+async function deleteChatMine(dmId) {
+  const t = Date.now();
+  const path = 'dm/' + dmId;
+  await set(ref(db, path + '/hidden/' + state.pin), t);
+  await set(ref(db, path + '/cleared/' + state.pin), t);
+  state.chatMeta[dmId] = { cleared: t, hidden: t };
+  return sweepConversation(path, 'dm');
+}
+
 async function activateLicense() {
   const lic = $('act-license').value.trim().toUpperCase();
   const name = $('act-name').value.trim() || 'Anonim';
@@ -3641,8 +3766,6 @@ function enterHome() {
   $('home-avatar').textContent = initials(p.name);
   $('home-name').textContent = p.name;
   $('home-status').textContent = 'Online · “' + (p.status || '') + '”';
-  $('home-pin').textContent = state.pin || 'SL-········';
-  drawQR($('home-qr'), state.pin || 'SL-');
   renderChatList(); renderRoomsExtra();
   startContactListeners();
   slMaybeAutoCheck();
@@ -3659,41 +3782,90 @@ function renderChatList() {
   const el = $('chat-list'); if (!el) return;
   el.innerHTML = '';
   const contacts = Object.entries(state.contacts || {});
-  if (!contacts.length && !getRemembered().length) {
+  const rooms = getRemembered().slice().reverse();
+  if (!contacts.length && !rooms.length) {
     el.innerHTML = '<div class="helper">Belum ada percakapan. Tambah kontak lewat PIN di tab Kontak, atau buat grup di tab Ruang.</div>';
   }
   contacts.forEach(([uid, c]) => {
+    const dmId = [state.pin, c.pin].sort().join('_');
     const b = document.createElement('button');
     b.className = 'list-item';
-    b.innerHTML = `<div class="icon">${esc(initials(c.name))}</div><div class="info"><div class="nm">${esc(c.name || 'Kontak')}</div><div class="pv"><span class="dr">·</span> ${esc(c.pin || '')} — ketuk untuk chat</div></div>`;
+    b.dataset.dmid = dmId;
+    const pinned = state.pinnedChats.has(dmId);
+    b.innerHTML = `<div class="icon">${esc(initials(c.name))}</div><div class="info"><div class="nm">${esc(c.name || 'Kontak')}</div><div class="pv"><span class="dr">·</span> ${esc(c.pin || '')} — ketuk untuk chat</div></div>${pinned ? '<span class="pinmark">📌</span>' : ''}`;
     b.onclick = () => openDm(uid);
-    el.appendChild(b);
+    attachListMenu(b, { kind: 'dm', dmId, uid, name: c.name || 'Kontak' });
     watchUnreadDm(uid, c, b);
+    if (pinned) b.dataset.pinned = '1';
+    el.appendChild(b);
   });
-  getRemembered().slice().reverse().forEach(r => {
+  rooms.forEach(r => {
+    const key = 'room:' + r.code;
+    const pinned = state.pinnedChats.has(key);
     const b = document.createElement('button');
     b.className = 'list-item';
-    b.innerHTML = `<div class="icon">👥</div><div class="info"><div class="nm">Grup ${esc(r.code)}</div><div class="pv">Ruang Grup · ${esc(r.name || '')}</div></div>${state.isCreator ? '<span class="pinmark">📌</span>' : ''}`;
+    b.innerHTML = `<div class="icon">👥</div><div class="info"><div class="nm">Grup ${esc(r.code)}</div><div class="pv">Ruang Grup · ${esc(r.name || '')}</div></div>${pinned ? '<span class="pinmark">📌</span>' : ''}`;
     b.onclick = () => { $('join-room').value = r.code; switchPanel('rooms'); };
+    attachListMenu(b, { kind: 'room', code: r.code, name: 'Grup ' + r.code });
+    if (pinned) b.dataset.pinned = '1';
     el.appendChild(b);
   });
+  // Sematan selalu di atas (urutan relatif di dalam kelompoknya dipertahankan)
+  const kids = [...el.children].filter(k => k.classList && k.classList.contains('list-item'));
+  const pinnedKids = kids.filter(k => k.dataset.pinned === '1');
+  const restKids = kids.filter(k => k.dataset.pinned !== '1');
+  [...pinnedKids, ...restKids].forEach(k => el.appendChild(k));
+}
+
+function attachListMenu(rowEl, ctx) {
+  let lp;
+  rowEl.addEventListener('touchstart', () => { lp = setTimeout(() => openListMenu(ctx), 600); }, { passive: true });
+  rowEl.addEventListener('touchend', () => clearTimeout(lp));
+  rowEl.addEventListener('touchmove', () => clearTimeout(lp), { passive: true });
+  rowEl.addEventListener('contextmenu', e => { e.preventDefault(); openListMenu(ctx); });
 }
 
 function watchUnreadDm(uid, c, rowEl) {
   const dmId = [state.pin, c.pin].sort().join('_');
-  const lastRead = parseInt(localStorage.getItem('sl3_lastread_' + dmId) || '0', 10);
-  const q = query(ref(db, `dm/${dmId}/messages`), orderByChild('timestamp'), limitToLast(1));
-  const un = onValue(q, snap => {
-    let latest = 0, lastText = '', lastType = '';
-    snap.forEach(ch => { const m = ch.val(); latest = m.timestamp || 0; lastText = m.text || ''; lastType = m.type || ''; });
+  if (!state.chatMeta[dmId]) state.chatMeta[dmId] = { cleared: 0, hidden: 0 };
+  const meta = state.chatMeta[dmId];
+  const ctx = { last: null, peerRead: 0 };
+  const evalRow = () => {
+    if (!document.body.contains(rowEl)) return;
+    const lastReadLocal = parseInt(localStorage.getItem('sl3_lastread_' + dmId) || '0', 10);
+    const m = ctx.last;
+    const lastTs = m ? (m.timestamp || 0) : 0;
+    // Hapus chat: baris sembunyi sampai ada pesan BARU setelah penanda hidden
+    rowEl.style.display = (meta.hidden && lastTs <= meta.hidden) ? 'none' : '';
     const pv = rowEl.querySelector('.pv');
-    if (pv && latest) { const pvText = e2eIsEncryptedText(lastText) ? '🔒 Pesan terenkripsi' : String(lastText).slice(0, 42); pv.innerHTML = `<span class="dr">${lastType === 'ping' ? 'PING' : ''}</span> ${esc(pvText)}`; }
+    if (pv) {
+      let drTxt = '·', pvText;
+      if (!m || lastTs <= meta.cleared) pvText = 'Belum ada pesan';
+      else if (m.retracted) pvText = '🚫 Pesan ditarik';
+      else if (e2eIsEncryptedText(m.text)) pvText = '🔒 Pesan terenkripsi';
+      else pvText = String(m.text || '').slice(0, 42);
+      if (m && lastTs > meta.cleared) {
+        if (m.type === 'ping') drTxt = 'PING';
+        else if (m.deviceId === state.info.deviceId) drTxt = (ctx.peerRead >= lastTs) ? 'R' : 'D';
+      }
+      pv.innerHTML = `<span class="dr">${drTxt}</span> ${esc(pvText)}`;
+    }
     let bd = rowEl.querySelector('.badge');
-    if (latest > lastRead && document.body.contains(rowEl)) {
+    const unread = m && lastTs > Math.max(lastReadLocal, meta.cleared) && m.deviceId !== state.info.deviceId;
+    if (unread) {
       if (!bd) { bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = '•'; rowEl.appendChild(bd); }
     } else if (bd) bd.remove();
-  });
-  state.subs.push(un);
+  };
+  const q = query(ref(db, `dm/${dmId}/messages`), orderByChild('timestamp'), limitToLast(1));
+  state.subs.push(onValue(q, snap => { ctx.last = null; snap.forEach(ch => { ctx.last = ch.val(); }); evalRow(); }));
+  state.subs.push(onValue(ref(db, `dm/${dmId}/readReceipts`), snap => {
+    let latest = 0;
+    const v = snap.val() || {};
+    for (const [dev, d] of Object.entries(v)) if (dev !== state.info.deviceId && d && d.lastRead > latest) latest = d.lastRead;
+    ctx.peerRead = latest; evalRow();
+  }));
+  state.subs.push(onValue(ref(db, `dm/${dmId}/cleared/${state.pin}`), snap => { meta.cleared = snap.val() || 0; evalRow(); }));
+  state.subs.push(onValue(ref(db, `dm/${dmId}/hidden/${state.pin}`), snap => { meta.hidden = snap.val() || 0; evalRow(); }));
 }
 
 let contactsStarted = false;
@@ -3708,7 +3880,7 @@ function startContactListeners() {
       renderContacts(); renderChatList();
     }));
     state.subs.push(onValue(ref(db, `invites/${uid}`), snap => { renderInvites(snap.val() || {}); }));
-    state.subs.push(onValue(ref(db, `blocked/${uid}`), snap => { state.blockedByMe = snap.val() || {}; renderInvites(state.lastInvites || {}); }));
+    state.subs.push(onValue(ref(db, `blocked/${uid}`), snap => { state.blockedByMe = snap.val() || {}; renderInvites(state.lastInvites || {}); renderBlocked(); }));
   });
 }
 
@@ -3773,13 +3945,46 @@ function renderContacts() {
 }
 
 async function blockContact(uid, c) {
-  if (!confirm('Blokir ' + (c.name || 'kontak ini') + '?\n\nKontak dihapus dan permintaan berikutnya diabaikan.')) return;
+  if (!confirm('Blokir ' + (c.name || 'kontak ini') + '?\n\nKontak dihapus, ia tidak bisa lagi mengirim pesan ke percakapan ini, dan permintaan berikutnya diabaikan.')) return;
   try {
     await set(ref(db, `blocked/${authUser.uid}/${uid}`), { pin: c.pin, at: serverTimestamp() });
     await remove(ref(db, `contacts/${authUser.uid}/${uid}`));
     await remove(ref(db, `contacts/${uid}/${authUser.uid}`));
+    // v5.7: matikan jalur tulis DM di rules (dm/{id}/blockedBy/{pinSaya}) —
+    // tanpa ini anggota lama masih bisa menulis ke node DM yang sudah ada.
+    if (c.pin && state.pin) {
+      const dmId = [state.pin, c.pin].sort().join('_');
+      await set(ref(db, `dm/${dmId}/blockedBy/${state.pin}`), true).catch(() => {});
+    }
     toast('Kontak diblokir', 'success');
   } catch { toast('Gagal memblokir', 'error'); }
+}
+
+function renderBlocked() {
+  const el = $('blocked-list'); if (!el) return;
+  el.innerHTML = '';
+  const entries = Object.entries(state.blockedByMe || {});
+  if (!entries.length) { el.innerHTML = '<div class="helper">Tidak ada kontak yang diblokir.</div>'; return; }
+  entries.forEach(([uid, v]) => {
+    const row = document.createElement('div');
+    row.className = 'list-item'; row.style.cursor = 'default';
+    row.innerHTML = `<div class="icon">🚫</div><div class="info"><div class="nm">${esc((v && v.pin) || 'Kontak')}</div><div class="pv">Diblokir — tidak bisa menghubungi Anda</div></div>`;
+    const ub = document.createElement('button'); ub.className = 'mini-btn'; ub.textContent = 'Buka Blokir';
+    ub.onclick = () => unblockContact(uid, v);
+    row.appendChild(ub);
+    el.appendChild(row);
+  });
+}
+
+async function unblockContact(uid, v) {
+  try {
+    await remove(ref(db, `blocked/${authUser.uid}/${uid}`));
+    if (v && v.pin && state.pin) {
+      const dmId = [state.pin, v.pin].sort().join('_');
+      await remove(ref(db, `dm/${dmId}/blockedBy/${state.pin}`)).catch(() => {});
+    }
+    toast('Blokir dibuka — tambah lagi kontaknya lewat PIN bila ingin chat', 'success');
+  } catch { toast('Gagal membuka blokir', 'error'); }
 }
 
 async function sendInvite() {
@@ -3953,10 +4158,9 @@ function wireV3() {
   on('btn-update-later', 'click', () => { if (slPendingUpdate) { try { localStorage.setItem('sl3_update_dismissed', String(parseInt(slPendingUpdate.versionCode, 10))); } catch {} } const b = $('update-banner'); if (b) b.style.display = 'none'; });
   on('btn-update-req-now', 'click', slOpenUpdate);
   on('btn-update-req-later', 'click', () => { const m = $('modal-update-required'); if (m) m.classList.remove('show'); });
-  on('btn-copy-pin', 'click', () => navigator.clipboard.writeText(state.pin || '').then(() => toast('📋 PIN dicopy', 'success')));
   on('btn-copy-pin2', 'click', () => navigator.clipboard.writeText(state.pin || '').then(() => toast('📋 PIN dicopy', 'success')));
   const share = () => { const t = 'PIN Silent Line saya: ' + (state.pin || ''); if (navigator.share) navigator.share({ text: t }).catch(() => {}); else navigator.clipboard.writeText(t).then(() => toast('📋 PIN dicopy', 'success')); };
-  on('btn-share-pin', 'click', share); on('btn-share-pin2', 'click', share);
+  on('btn-share-pin2', 'click', share);
   document.querySelectorAll('.navtabs button').forEach(b => b.addEventListener('click', () => switchPanel(b.dataset.nav)));
   on('btn-add-contact', 'click', sendInvite);
   on('btn-scan-qr', 'click', async () => {
@@ -4026,22 +4230,22 @@ function runPreview(mode) {
     state.convKind = 'dm'; state.peer = { uid: 'demo1', pin: 'SL-N4D8K2XA', name: 'Sinta Kirana' }; state.isCreator = false;
     showScreen('chat');
     $('chat-title').textContent = 'Sinta Kirana';
-    $('chat-avatar').textContent = 'SK';
-    $('chat-sub').textContent = 'sedang mengetik...';
+    $('chat-sub').textContent = 'Online';
     window.__msgSeen = new Set();
     const t0 = Date.now() - 600000;
     addMsg('demo-m1', { text: 'Raka, berkasnya sudah sampai?', timestamp: t0, deviceId: 'demo-dev', senderName: 'Sinta Kirana' }, false);
     addMsg('demo-m2', { text: 'Sudah. Nanti sore kukirim balik yang sudah ditandatangani.', timestamp: t0 + 120000, deviceId: state.info.deviceId, senderName: 'Raka' }, true);
     addMsg('demo-m3', { type: 'ping', text: 'PING!!!', timestamp: t0 + 300000, deviceId: 'demo-dev', senderName: 'Sinta Kirana', senderPin: 'SL-N4D8K2XA' }, false);
     addMsg('demo-m4', { text: 'Siap, langsung kukerjakan sekarang.', timestamp: t0 + 360000, deviceId: state.info.deviceId, senderName: 'Raka' }, true);
+    addMsg('demo-m5', { text: '', retracted: true, retractedAt: t0 + 420000, timestamp: t0 + 400000, deviceId: 'demo-dev', senderName: 'Sinta Kirana' }, false);
     const last = document.querySelector('#messages .msg-wrapper:last-child .status');
     if (last) { last.textContent = 'R'; last.classList.add('read'); }
   }
 }
 // initV3() dipanggil di AKHIR modul (setelah semua const v4 terinisialisasi).
 
-window.addEventListener('online', () => { state.online = true; $('offline-banner').classList.remove('show'); trySignIn(); flushQueue(); });
-window.addEventListener('offline', () => { state.online = false; $('offline-banner').classList.add('show'); });
+window.addEventListener('online', () => { state.online = true; $('offline-banner').classList.remove('show'); const hb = $('offline-banner-home'); if (hb) hb.style.display = 'none'; trySignIn(); flushQueue(); });
+window.addEventListener('offline', () => { state.online = false; $('offline-banner').classList.add('show'); const hb = $('offline-banner-home'); if (hb) hb.style.display = 'block'; });
 
 let wasHidden = false;
 document.addEventListener('visibilitychange', () => {
@@ -4085,7 +4289,8 @@ function reloadChat() {
 }
 
 function goCalc() {
-  if (!confirm('Kembali ke kalkulator?\n\nAnda akan keluar dari aplikasi.')) return;
+  // v5.7: tombol PANIK harus SEKETIKA — model lama memakai confirm()
+  // yang menunda pelarian dan mengalahkan fungsi panik itu sendiri.
   if (state.room && state.info) remove(ref(db, `${cp()}/presence/${state.info.deviceId}`)).catch(()=>{});
   state.subs.forEach(u => { try { u(); } catch {} });
   state.subs = [];
@@ -4095,7 +4300,8 @@ function goCalc() {
   setTimeout(() => location.replace('index.html'), 160);
 }
 $('btn-login-back').onclick = goCalc;
-$('btn-back-calc').onclick = goCalc;
+// v5.7: panah kembali di chat = kembali ke beranda (bukan keluar aplikasi)
+$('btn-back-calc').onclick = () => { leaveToHome(); };
 
 document.querySelectorAll('.tabs button').forEach(b => {
   b.onclick = () => {
@@ -4200,15 +4406,24 @@ function enterChat() {
   state.subs = [];
   window.__msgSeen = new Set();
   showScreen('chat');
+  state.enteredAt = Date.now();
+  state.view = { clearedBefore: 0, hiddenAt: 0 };
+  state.peerOnline = false; state.peerLastSeen = 0; state.presCount = 0;
   if (state.convKind === 'dm' && state.peer) {
     $('chat-title').textContent = state.peer.name || 'Kontak';
-    $('chat-avatar').textContent = initials(state.peer.name || '?');
   } else {
     $('chat-title').textContent = 'Room ' + state.room;
-    $('chat-avatar').textContent = state.room.charAt(0);
   }
+  updateChatSub();
   document.title = 'Kalkulator';
-  setupPresence(); listenMessages(); listenTyping(); setupReadReceipt(); purgeOld();
+  // v5.7: muat penanda cleared saya SEBELUM pesan dirender; pesan yang
+  // terlanjur tampil lebih dulu dipangkas begitu penanda tiba.
+  const roomAtEntry = state.room;
+  snapOnce(ref(db, `${cp()}/cleared/${viewKey()}`)).then(s => {
+    const v = s.val();
+    if (typeof v === 'number' && v > 0 && state.room === roomAtEntry) applyClearedToView(v);
+  });
+  setupPresence(); listenMessages(); listenTyping(); setupReadReceipt();
 }
 
 function setupPresence() {
@@ -4221,6 +4436,7 @@ function setupPresence() {
     const conn = snap.val() === true;
     state.online = conn;
     $('offline-banner').classList.toggle('show', !conn);
+    const hb = $('offline-banner-home'); if (hb) hb.style.display = conn ? 'none' : 'block';
     if (conn && queue.length) flushQueue();
   }));
   const iv = setInterval(() => { if (state.room) set(myRef, presencePayload()); }, 15000);
@@ -4228,8 +4444,18 @@ function setupPresence() {
   state.subs.push(onValue(presRef, snap => {
     const curr = snap.exists() ? snap.val() : {};
     const ids = new Set(Object.keys(curr));
-    $('chat-sub').textContent = `${ids.size} online`;
-    if (state.prevPresence !== null) {
+    state.presCount = ids.size;
+    if (state.convKind === 'dm') {
+      let online = false, lastSeen = 0;
+      for (const [id, d] of Object.entries(curr)) {
+        if (id === state.info.deviceId) continue;
+        online = true;
+        if (d && typeof d.lastSeen === 'number' && d.lastSeen > lastSeen) lastSeen = d.lastSeen;
+      }
+      state.peerOnline = online;
+      if (lastSeen) state.peerLastSeen = lastSeen;
+    }
+    if (state.prevPresence !== null && state.convKind === 'room') {
       for (const id of state.prevPresence) {
         if (!ids.has(id) && id !== state.info.deviceId) toast(`👋 ${state.lastNames[id] || 'Seseorang'} keluar`, 'warn', 3000);
       }
@@ -4240,6 +4466,7 @@ function setupPresence() {
     state.lastNames = {};
     for (const [id, d] of Object.entries(curr)) state.lastNames[id] = d.name || 'Anonim';
     state.prevPresence = ids;
+    updateChatSub();
   }));
   if (state.convKind === 'room') {
     const devRef = ref(db, `${cp()}/devices/${state.info.deviceId}/lastSeen`);
@@ -4252,16 +4479,15 @@ function setupPresence() {
 function listenTyping() {
   state.subs.push(onValue(ref(db, `${cp()}/typing`), snap => {
     const el = $('chat-sub');
-    const total = Object.keys(state.lastNames).length;
     if (snap.exists()) {
       const u = Object.keys(snap.val()).filter(id => id !== state.info.deviceId);
       if (u.length) {
-        el.textContent = `${state.lastNames[u[0]] || 'Seseorang'} sedang mengetik...`;
+        el.textContent = state.convKind === 'dm' ? 'sedang mengetik...' : `${state.lastNames[u[0]] || 'Seseorang'} sedang mengetik...`;
         el.classList.add('typing'); return;
       }
     }
     el.classList.remove('typing');
-    el.textContent = `${total} online`;
+    updateChatSub();
   }));
 }
 
@@ -4343,13 +4569,27 @@ function listenMessages() {
   state.subs.push(onChildAdded(q, async snap => {
     const m = await decodeIncoming(snap.val());
     if (!m) return;
+    // v5.7: pesan pada/di bawah penanda cleared saya tidak ditampilkan lagi
+    if ((m.timestamp || 0) <= (state.view.clearedBefore || 0)) { if (window.__msgSeen) window.__msgSeen.add(snap.key); return; }
     const isMe = m.deviceId === state.info.deviceId;
     addMsg(snap.key, m, isMe);
     if (!isMe) {
-      if (m.type === 'ping') { if (privacyOn('ping') && !isPingMuted(m.senderPin)) vibrate([220, 90, 220, 90, 220]); }
-      else { vibrate([80, 40, 80]); beep(); }
+      // Notifikasi getar/bunyi HANYA untuk pesan yang tiba setelah masuk chat —
+      // riwayat lama tidak lagi memicu badai getar saat membuka percakapan.
+      const fresh = (m.timestamp || 0) >= (state.enteredAt || 0) - 2000;
+      if (fresh) {
+        if (m.type === 'ping') { if (privacyOn('ping') && !isPingMuted(m.senderPin)) vibrate([220, 90, 220, 90, 220]); }
+        else { vibrate([80, 40, 80]); beep(); }
+      }
       if (privacyOn('showRead')) set(ref(db, `${cp()}/readReceipts/${state.info.deviceId}`), { lastRead: now() });
     }
+  }));
+  // v5.7: perubahan pesan (tarik pesan -> batu-nisan) dirender ulang di tempat
+  state.subs.push(onChildChanged(q, async snap => {
+    const m = await decodeIncoming(snap.val());
+    if (!m) return;
+    if ((m.timestamp || 0) <= (state.view.clearedBefore || 0)) return;
+    refreshMsgEl(snap.key, m, m.deviceId === state.info.deviceId);
   }));
 state.subs.push(onValue(mRef, snap => { if (!snap.exists()) { $('messages').innerHTML = ''; sent.clear(); window.__msgSeen = new Set(); } }));
   state.subs.push(onChildRemoved(mRef, snap => {
@@ -4375,15 +4615,25 @@ function closePhoto() {
 $('photo-viewer').addEventListener('click', e => { if (e.target === e.currentTarget) closePhoto(); });
 $('photo-close').addEventListener('click', closePhoto);
 
-function addMsg(id, m, isMe) {
-  if (!window.__msgSeen) window.__msgSeen = new Set();
-  if (window.__msgSeen.has(id)) return;
-  window.__msgSeen.add(id);
-  const w = document.createElement('div');
-  w.className = 'msg-wrapper ' + (isMe ? 'me' : 'other');
-  w.dataset.mid = id;
+function buildBubble(id, m, isMe) {
   const d = document.createElement('div');
   d.className = 'msg ' + (isMe ? 'me' : 'other');
+  const date = new Date(m.timestamp);
+  const timeStr = date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0');
+  if (m.retracted) {
+    // Batu-nisan: TANPA isi asli (teks/ciphertext/foto sudah dihapus di server)
+    d.classList.add('retracted');
+    const t = document.createElement('div');
+    t.textContent = '🚫 Pesan ditarik';
+    d.appendChild(t);
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const time = document.createElement('span');
+    time.textContent = timeStr;
+    meta.appendChild(time);
+    d.appendChild(meta);
+    return d;
+  }
   if (m.type === 'ping') d.classList.add('ping-card');
   if (m.replyTo) {
     const r = document.createElement('div');
@@ -4417,9 +4667,8 @@ function addMsg(id, m, isMe) {
   }
   const meta = document.createElement('div');
   meta.className = 'meta';
-  const date = new Date(m.timestamp);
   const time = document.createElement('span');
-  time.textContent = date.getHours().toString().padStart(2,'0') + ':' + date.getMinutes().toString().padStart(2,'0');
+  time.textContent = timeStr;
   meta.appendChild(time);
   if (isMe) {
     const st = document.createElement('span');
@@ -4429,36 +4678,159 @@ function addMsg(id, m, isMe) {
     sent.set(id, { el: st, ts: m.timestamp });
   }
   d.appendChild(meta);
-  w.appendChild(d);
   let pt;
-  d.addEventListener('touchstart', () => { pt = setTimeout(() => pickReply(id, m), 500); });
+  d.addEventListener('touchstart', () => { pt = setTimeout(() => openMsgMenu(id, m), 500); }, { passive: true });
   d.addEventListener('touchend', () => clearTimeout(pt));
-  d.addEventListener('contextmenu', e => { e.preventDefault(); pickReply(id, m); });
+  d.addEventListener('touchmove', () => clearTimeout(pt), { passive: true });
+  d.addEventListener('contextmenu', e => { e.preventDefault(); openMsgMenu(id, m); });
+  return d;
+}
+
+function addMsg(id, m, isMe) {
+  if (!window.__msgSeen) window.__msgSeen = new Set();
+  if (window.__msgSeen.has(id)) return;
+  window.__msgSeen.add(id);
+  const w = document.createElement('div');
+  w.className = 'msg-wrapper ' + (isMe ? 'me' : 'other');
+  w.dataset.mid = id;
+  w.dataset.ts = m.timestamp || 0;
+  w.appendChild(buildBubble(id, m, isMe));
   const box = $('messages');
   const near = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
   box.appendChild(w);
   if (near || isMe) box.scrollTop = box.scrollHeight;
 }
 
-function pickReply(id, m) {
-  if (m.deviceId === state.info.deviceId) {
-    if (confirm('Tarik pesan ini?\n\nPesan dihapus untuk semua orang. OK = tarik pesan, Batal = balas pesan sendiri.')) {
-      remove(ref(db, `${cp()}/messages/${id}`)).then(() => toast('Pesan ditarik', 'success')).catch(() => toast('Gagal menarik pesan', 'error'));
-      return;
-    }
+// Render ulang SATU pesan di tempatnya (dipakai saat pesan ditarik/diedit server)
+function refreshMsgEl(id, m, isMe) {
+  const w = document.querySelector('[data-mid="' + id + '"]');
+  if (!w) { addMsg(id, m, isMe); return; }
+  const oldStatus = sent.get(id);
+  w.innerHTML = '';
+  w.appendChild(buildBubble(id, m, isMe));
+  if (oldStatus && !m.retracted) {
+    const st = w.querySelector('.status');
+    if (st) { st.textContent = oldStatus.el.textContent; if (oldStatus.el.classList.contains('read')) st.classList.add('read'); sent.set(id, { el: st, ts: m.timestamp }); }
   }
-  state.reply = { msgId: id, text: m.text, senderName: m.senderName || 'Anonim' };
-  $('reply-text').innerHTML = `<span style="font-weight:700;color:var(--pd)">${esc(state.reply.senderName)}</span> ${esc(state.reply.text.slice(0,60))}`;
-  $('reply-preview').classList.add('show');
-  $('msg-input').focus();
-  vibrate(30);
+}
+
+// === Menu pesan (v5.7): ganti confirm() ganda-arti model lama ===
+function openMsgMenu(id, m) {
+  if (m.retracted) return;
+  state.msgMenu = { id, m };
+  $('msg-retract').style.display = (m.deviceId === state.info.deviceId) ? 'flex' : 'none';
+  $('msg-copy').style.display = m.photoUrl ? 'none' : 'flex';
+  $('msg-overlay').classList.add('show');
+  setTimeout(() => $('msg-sheet').classList.add('show'), 10);
+  vibrate(25);
+}
+function closeMsgMenu() {
+  $('msg-sheet').classList.remove('show');
+  setTimeout(() => $('msg-overlay').classList.remove('show'), 250);
+  state.msgMenu = null;
+}
+async function retractMessage(id) {
+  // Batu-nisan minimal: isi (teks/ciphertext/foto/kutipan) DIHAPUS dari
+  // node; yang tersisa hanya penanda + metadata belasan byte.
+  await update(ref(db, `${cp()}/messages/${id}`), { text: '', photoUrl: null, replyTo: null, retracted: true, retractedAt: Date.now() });
+}
+function wireMsgMenu() {
+  $('msg-overlay').onclick = closeMsgMenu;
+  $('msg-cancel').onclick = closeMsgMenu;
+  $('msg-reply').onclick = () => {
+    const cur = state.msgMenu; closeMsgMenu();
+    if (!cur) return;
+    state.reply = { msgId: cur.id, text: cur.m.text, senderName: cur.m.senderName || 'Anonim' };
+    $('reply-text').innerHTML = `<span style="font-weight:700;color:var(--pd)">${esc(state.reply.senderName)}</span> ${esc(String(state.reply.text || '').slice(0, 60))}`;
+    $('reply-preview').classList.add('show');
+    $('msg-input').focus();
+  };
+  $('msg-copy').onclick = () => {
+    const cur = state.msgMenu; closeMsgMenu();
+    if (!cur) return;
+    navigator.clipboard.writeText(String(cur.m.text || '')).then(() => toast('⧉ Teks disalin', 'success')).catch(() => toast('Gagal menyalin', 'error'));
+  };
+  $('msg-retract').onclick = () => {
+    const cur = state.msgMenu; closeMsgMenu();
+    if (!cur) return;
+    setTimeout(async () => {
+      if (!confirm('Tarik pesan ini?\n\nIsi pesan dihapus untuk semua orang dan diganti tanda "Pesan ditarik".')) return;
+      try { await retractMessage(cur.id); toast('🚫 Pesan ditarik', 'success'); }
+      catch { toast('Gagal menarik pesan', 'error'); }
+    }, 150);
+  };
+}
+
+// === Menu daftar chat (v5.7): sematkan / bersihkan / hapus dari luar ===
+function openListMenu(ctx) {
+  state.listMenu = ctx;
+  $('list-sheet-title').textContent = ctx.name || 'Percakapan';
+  const key = ctx.kind === 'dm' ? ctx.dmId : 'room:' + ctx.code;
+  $('list-pin-label').textContent = state.pinnedChats.has(key) ? 'Lepas Sematan' : 'Sematkan ke Atas';
+  $('list-clear').style.display = ctx.kind === 'dm' ? 'flex' : 'none';
+  $('list-overlay').classList.add('show');
+  setTimeout(() => $('list-sheet').classList.add('show'), 10);
+  vibrate(25);
+}
+function closeListMenu() {
+  $('list-sheet').classList.remove('show');
+  setTimeout(() => $('list-overlay').classList.remove('show'), 250);
+  state.listMenu = null;
+}
+function wireListMenu() {
+  $('list-overlay').onclick = closeListMenu;
+  $('list-cancel').onclick = closeListMenu;
+  $('list-pin').onclick = () => {
+    const cur = state.listMenu; closeListMenu();
+    if (!cur) return;
+    const key = cur.kind === 'dm' ? cur.dmId : 'room:' + cur.code;
+    if (state.pinnedChats.has(key)) { state.pinnedChats.delete(key); toast('Sematan dilepas', 'success'); }
+    else { state.pinnedChats.add(key); toast('📌 Disematkan ke atas', 'success'); }
+    savePinnedChats(); renderChatList();
+  };
+  $('list-clear').onclick = () => {
+    const cur = state.listMenu; closeListMenu();
+    if (!cur || cur.kind !== 'dm') return;
+    setTimeout(async () => {
+      if (!confirm('Bersihkan riwayat chat dengan ' + cur.name + '?\n\nPesan hilang dari tampilan Anda saja; di sisi lawan tetap utuh. Pesan yang sudah dibersihkan kedua sisi terhapus permanen dari server.')) return;
+      try {
+        const swept = await clearChatMine('dm/' + cur.dmId, 'dm');
+        if (state.chatMeta[cur.dmId]) state.chatMeta[cur.dmId].cleared = Date.now();
+        toast('🧹 Chat dibersihkan' + (swept ? ` · ${swept} pesan terhapus permanen` : ''), 'success');
+        renderChatList();
+      } catch { toast('Gagal membersihkan chat', 'error'); }
+    }, 150);
+  };
+  $('list-delete').onclick = () => {
+    const cur = state.listMenu; closeListMenu();
+    if (!cur) return;
+    setTimeout(async () => {
+      if (cur.kind === 'room') {
+        if (!confirm('Hapus grup ini dari daftar tersimpan?\n\nAnda bisa masuk lagi kapan pun memakai kode grup.')) return;
+        removeRemembered(cur.code);
+        if (state.pinnedChats.delete('room:' + cur.code)) savePinnedChats();
+        toast('Grup dihapus dari daftar', 'success');
+        renderChatList();
+        return;
+      }
+      if (!confirm('Hapus chat dengan ' + cur.name + ' dari daftar?\n\nRiwayat hilang dari tampilan Anda; di sisi lawan tetap utuh. Chat muncul lagi bila ada pesan baru.')) return;
+      try {
+        const swept = await deleteChatMine(cur.dmId);
+        toast('🗑 Chat dihapus dari daftar' + (swept ? ` · ${swept} pesan terhapus permanen` : ''), 'success');
+        renderChatList();
+      } catch { toast('Gagal menghapus chat', 'error'); }
+    }, 150);
+  };
 }
 
 function setupReadReceipt() {
   const rRef = ref(db, `${cp()}/readReceipts`);
   const myRef = ref(db, `${cp()}/readReceipts/${state.info.deviceId}`);
-  set(myRef, { lastRead: now() });
-  const iv = setInterval(() => { if (state.room) set(myRef, { lastRead: now() }); }, 8000);
+  // v5.7: saklar privasi "Tanda Dibaca" kini dihormati PENUH — model lama
+  // tetap menulis tanda baca tiap 8 detik walau saklar dimatikan.
+  if (privacyOn('showRead')) set(myRef, { lastRead: now() });
+  else remove(myRef).catch(() => {});
+  const iv = setInterval(() => { if (state.room && privacyOn('showRead')) set(myRef, { lastRead: now() }); }, 8000);
   state.subs.push(() => clearInterval(iv));
   state.subs.push(onValue(rRef, snap => {
     if (!snap.exists()) return;
@@ -4470,19 +4842,15 @@ function setupReadReceipt() {
   }));
 }
 
-async function purgeOld() {
-  const cutoff = now() - 24*60*60*1000;
-  const r = ref(db, `${cp()}/messages`);
-  const snap = await snapOnce(r);
-  if (!snap.exists()) return;
-  const del = [];
-  snap.forEach(c => { if ((c.val().timestamp || 0) < cutoff) del.push(c.ref); });
-  del.forEach(x => remove(x));
-}
-
 const sheet = $('sheet'), overlay = $('sheet-overlay');
 function openSheet() {
   $('sheet-clear').style.display = (state.isCreator && state.convKind === 'room') ? 'flex' : 'none';
+  const isDm = state.convKind === 'dm';
+  $('sheet-info-label').textContent = isDm ? 'Info Percakapan' : 'Info Room';
+  $('sheet-info-sub').textContent = isDm ? 'Kontak & status enkripsi' : 'Kode room & daftar device';
+  $('sheet-delete').querySelector('.sub').textContent = isDm
+    ? 'Hilangkan dari daftar chat saya — muncul lagi bila ada pesan baru'
+    : 'Hapus grup dari daftar tersimpan saya';
   overlay.classList.add('show');
   setTimeout(() => sheet.classList.add('show'), 10);
 }
@@ -4495,17 +4863,58 @@ overlay.onclick = closeSheet;
 $('sheet-cancel').onclick = closeSheet;
 $('sheet-back-calc').onclick = () => { closeSheet(); setTimeout(goCalc, 100); };
 
+// Keluar dari layar percakapan ke beranda (aplikasi tetap terbuka).
+async function leaveToHome() {
+  if (state.room) await remove(ref(db, `${cp()}/presence/${state.info.deviceId}`)).catch(() => {});
+  state.subs.forEach(u => { try { u(); } catch {} });
+  state.subs = []; state.reply = null; state.room = null; state.convKind = null; state.peer = null;
+  state.prevPresence = null;
+  const mb = $('messages'); if (mb) mb.innerHTML = '';
+  enterHome();
+}
+
 $('sheet-leave').onclick = () => {
   closeSheet();
+  setTimeout(leaveToHome, 200);
+};
+
+$('sheet-clear-mine').onclick = () => {
+  closeSheet();
   setTimeout(async () => {
-    if (!confirm('Keluar dari percakapan ini?')) return;
-    if (state.room) await remove(ref(db, `${cp()}/presence/${state.info.deviceId}`)).catch(() => {});
-    state.subs.forEach(u => { try { u(); } catch {} });
-    state.subs = []; state.reply = null; state.room = null; state.convKind = null; state.peer = null;
-    $('messages').innerHTML = '';
-    enterHome();
+    const label = state.convKind === 'dm' ? 'dengan kontak ini' : 'di room ini';
+    if (!confirm('Bersihkan riwayat chat ' + label + '?\n\nPesan hilang dari tampilan Anda saja; di sisi lawan tetap utuh. Pesan yang sudah dibersihkan kedua sisi terhapus permanen dari server.')) return;
+    try {
+      const swept = await clearChatMine(cp(), state.convKind);
+      applyClearedToView(Date.now());
+      toast('🧹 Chat dibersihkan' + (swept ? ` · ${swept} pesan terhapus permanen` : ''), 'success');
+    } catch { toast('Gagal membersihkan chat', 'error'); }
   }, 200);
 };
+
+$('sheet-delete').onclick = () => {
+  closeSheet();
+  setTimeout(async () => {
+    if (state.convKind === 'room') {
+      if (!confirm('Hapus grup ini dari daftar tersimpan?\n\nAnda bisa masuk lagi kapan pun memakai kode grup.')) return;
+      const code = state.room;
+      removeRemembered(code);
+      if (state.pinnedChats.delete('room:' + code)) savePinnedChats();
+      toast('Grup dihapus dari daftar', 'success');
+      leaveToHome();
+      return;
+    }
+    const name = (state.peer && state.peer.name) || 'kontak ini';
+    if (!confirm('Hapus chat dengan ' + name + ' dari daftar?\n\nRiwayat hilang dari tampilan Anda; di sisi lawan tetap utuh. Chat muncul lagi bila ada pesan baru.')) return;
+    try {
+      const swept = await deleteChatMine(state.room);
+      toast('🗑 Chat dihapus dari daftar' + (swept ? ` · ${swept} pesan terhapus permanen` : ''), 'success');
+      leaveToHome();
+    } catch { toast('Gagal menghapus chat', 'error'); }
+  }, 200);
+};
+
+wireMsgMenu();
+wireListMenu();
 
 $('sheet-info').onclick = () => {
   closeSheet();
