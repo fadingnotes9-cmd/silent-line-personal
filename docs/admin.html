@@ -467,7 +467,7 @@ async function loadLicenses() {
 
 function getStatus(lic) {
   if (lic.revoked || lic.status === 'suspended') return 'revoked';
-  if (lic.deviceId) return 'active';
+  if (lic.deviceId || lic.boundDeviceId) return 'active';
   return 'pending';
 }
 
@@ -521,7 +521,7 @@ function renderLicenses() {
         (s === 'revoked'
           ? '<button class="btn-success" onclick="window._unrevoke(\'' + lic.code + '\')">Aktifkan</button>'
           : '<button class="btn-danger" onclick="window._revoke(\'' + lic.code + '\')">Revoke</button>') +
-        (lic.deviceId ? '<button onclick="window._resetDevice(\'' + lic.code + '\')">Reset Device</button>' : '') +
+        ((lic.deviceId || lic.boundDeviceId) ? '<button onclick="window._resetDevice(\'' + lic.code + '\')">Reset Device</button>' : '') +
         '<button class="btn-danger" onclick="window._delete(\'' + lic.code + '\')">Hapus</button>' +
         '<button onclick="window._copy(\'' + lic.code + '\')">Copy</button>' +
       '</div>' +
@@ -632,7 +632,7 @@ window._unrevoke = async function(code) {
 window._resetDevice = async function(code) {
   if (!confirm('Reset device untuk kode ' + code + '?\n\nUser bisa aktivasi ulang di HP baru.')) return;
   try {
-    await update(ref(db, 'licenses/' + code), { deviceId: null, activatedAt: null, lastCheck: null });
+    await update(ref(db, 'licenses/' + code), { deviceId: null, activatedAt: null, lastCheck: null, boundDeviceId: null, boundAt: null });
     await loadLicenses();
     alert('✅ Device di-reset. User bisa aktivasi ulang.');
   } catch (e) { alert('Gagal: ' + e.message); }
