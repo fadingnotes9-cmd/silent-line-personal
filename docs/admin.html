@@ -99,16 +99,6 @@ body {
   min-height: 18px;
   text-align: center;
 }
-.login-error.success { color: var(--success); }
-.forgot-row { text-align: center; margin-top: 14px; }
-.forgot-link {
-  color: var(--primary);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-}
-.forgot-link:hover { text-decoration: underline; }
 .footer-note {
   text-align: center;
   color: var(--text-muted);
@@ -130,7 +120,6 @@ body {
     <input type="password" id="password" placeholder="Password" autocomplete="current-password">
     <div class="login-error" id="loginError"></div>
     <button id="loginBtn">Masuk</button>
-    <div class="forgot-row"><a class="forgot-link" id="forgotLink">Lupa sandi?</a></div>
     <div class="footer-note">Halaman ini untuk administrator saja</div>
   </div>
 </div>
@@ -205,19 +194,6 @@ body {
       <div id="licenseList" class="license-list">
         <div class="empty-state">Loading...</div>
       </div>
-    </section>
-
-    <!-- Ubah Sandi -->
-    <section class="pw-section">
-      <h2>🔑 Ubah Sandi</h2>
-      <label>Sandi Saat Ini</label>
-      <input type="password" id="pwCurrent" placeholder="Sandi saat ini" autocomplete="current-password">
-      <label>Sandi Baru</label>
-      <input type="password" id="pwNew" placeholder="Minimal 6 karakter" autocomplete="new-password">
-      <label>Konfirmasi Sandi Baru</label>
-      <input type="password" id="pwConfirm" placeholder="Ulangi sandi baru" autocomplete="new-password">
-      <div class="pw-msg" id="pwMsg"></div>
-      <button id="pwSaveBtn" class="btn-primary">Simpan Sandi Baru</button>
     </section>
   </main>
 </div>
@@ -389,31 +365,11 @@ body {
 .monitor-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
 .monitor-sub { font-size: 11px; color: var(--text-muted); }
 
-/* ===== UBAH SANDI ===== */
-.pw-section {
-  background: var(--card); border-radius: var(--radius);
-  padding: 16px; margin-top: 22px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-}
-.pw-section h2 { font-size: 16px; margin-bottom: 6px; }
-.pw-section label { display: block; font-size: 12px; font-weight: 600; margin-top: 12px; margin-bottom: 4px; color: var(--text-muted); }
-.pw-section input {
-  width: 100%; padding: 10px 12px; border: 1px solid var(--border);
-  border-radius: 8px; font-family: inherit; font-size: 14px;
-}
-.pw-section input:focus { outline: none; border-color: var(--primary); }
-.pw-section button { width: 100%; margin-top: 16px; }
-.pw-section button:disabled { opacity: 0.6; cursor: not-allowed; }
-.pw-msg { font-size: 13px; margin-top: 12px; min-height: 18px; }
-.pw-msg.error { color: var(--danger); }
-.pw-msg.success { color: var(--success); }
-
 </style>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js';
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
-  sendPasswordResetEmail, updatePassword, reauthenticateWithCredential, EmailAuthProvider }
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js';
 import { getDatabase, ref, get, set, remove, update }
   from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-database.js';
@@ -473,87 +429,6 @@ $('logoutBtn').onclick = async () => {
   await signOut(auth);
 };
 
-// ===== LUPA SANDI =====
-function setLoginMsg(text, ok) {
-  const err = $('loginError');
-  err.textContent = text;
-  err.classList.toggle('success', !!ok);
-}
-
-// Pastikan pesan galat login selalu tampil merah (buang sisa status sukses reset sandi)
-$('loginBtn').addEventListener('click', () => { $('loginError').classList.remove('success'); });
-
-$('forgotLink').onclick = async () => {
-  const email = $('email').value.trim();
-  if (!email) {
-    setLoginMsg('Isi kolom email dulu, lalu klik "Lupa sandi?" lagi.', false);
-    $('email').focus();
-    return;
-  }
-  try {
-    await sendPasswordResetEmail(auth, email);
-    setLoginMsg('✅ Email reset sandi terkirim ke ' + email + '. Periksa kotak masuk atau folder spam.', true);
-  } catch (e) {
-    if (e.code === 'auth/invalid-email') {
-      setLoginMsg('Format email tidak valid. Periksa lagi alamat emailnya.', false);
-    } else if (e.code === 'auth/user-not-found') {
-      // Sengaja ambigu agar status akun tidak bocor
-      setLoginMsg('✅ Jika email itu terdaftar sebagai admin, email reset sandi telah terkirim. Periksa kotak masuk atau folder spam.', true);
-    } else if (e.code === 'auth/too-many-requests') {
-      setLoginMsg('Terlalu banyak percobaan. Coba lagi nanti.', false);
-    } else {
-      setLoginMsg('Gagal mengirim email reset sandi. Periksa koneksi lalu coba lagi.', false);
-    }
-  }
-};
-
-// ===== UBAH SANDI =====
-function setPwMsg(text, ok) {
-  const m = $('pwMsg');
-  m.textContent = text;
-  m.className = 'pw-msg ' + (ok ? 'success' : 'error');
-}
-
-$('pwSaveBtn').onclick = async () => {
-  const current = $('pwCurrent').value;
-  const next = $('pwNew').value;
-  const confirmNext = $('pwConfirm').value;
-
-  if (!current || !next || !confirmNext) { setPwMsg('Semua kolom wajib diisi.', false); return; }
-  if (next.length < 6) { setPwMsg('Sandi baru minimal 6 karakter.', false); return; }
-  if (next !== confirmNext) { setPwMsg('Konfirmasi sandi baru tidak sama. Periksa lagi.', false); return; }
-
-  const user = auth.currentUser;
-  if (!user) { setPwMsg('Sesi sudah berakhir. Keluar lalu masuk lagi.', false); return; }
-
-  $('pwSaveBtn').disabled = true;
-  $('pwSaveBtn').textContent = 'Memproses...';
-  try {
-    const cred = EmailAuthProvider.credential(user.email, current);
-    await reauthenticateWithCredential(user, cred);
-    await updatePassword(user, next);
-    setPwMsg('✅ Sandi berhasil diubah. Gunakan sandi baru pada login berikutnya.', true);
-    $('pwCurrent').value = '';
-    $('pwNew').value = '';
-    $('pwConfirm').value = '';
-  } catch (e) {
-    let msg = 'Gagal mengubah sandi. Coba lagi.';
-    if (['auth/wrong-password', 'auth/invalid-credential'].includes(e.code)) {
-      msg = 'Sandi saat ini salah. Periksa lagi.';
-    } else if (e.code === 'auth/weak-password') {
-      msg = 'Sandi baru terlalu lemah. Gunakan minimal 6 karakter.';
-    } else if (e.code === 'auth/too-many-requests') {
-      msg = 'Terlalu banyak percobaan. Coba lagi nanti.';
-    } else if (e.code === 'auth/requires-recent-login') {
-      msg = 'Sesi sudah terlalu lama. Keluar, masuk lagi, lalu coba ubah sandi.';
-    }
-    setPwMsg(msg, false);
-  } finally {
-    $('pwSaveBtn').disabled = false;
-    $('pwSaveBtn').textContent = 'Simpan Sandi Baru';
-  }
-};
-
 onAuthStateChanged(auth, (user) => {
   if (user && user.email === ADMIN_EMAIL) {
     $('loginScreen').classList.add('hidden');
@@ -591,7 +466,7 @@ async function loadLicenses() {
 }
 
 function getStatus(lic) {
-  if (lic.revoked) return 'revoked';
+  if (lic.revoked || lic.status === 'suspended') return 'revoked';
   if (lic.deviceId) return 'active';
   return 'pending';
 }
@@ -738,9 +613,9 @@ $('genConfirm').onclick = async function() {
 
 // ===== REVOKE / UNREVOKE =====
 window._revoke = async function(code) {
-  if (!confirm('Revoke kode ' + code + '?\n\nUser tidak akan bisa akses setelah grace period.')) return;
+  if (!confirm('Revoke kode ' + code + '?\n\nAplikasi di HP user terkunci pada pembukaan berikutnya & aktivasi baru ditolak.')) return;
   try {
-    await update(ref(db, 'licenses/' + code), { revoked: true, revokedAt: Date.now() });
+    await update(ref(db, 'licenses/' + code), { revoked: true, revokedAt: Date.now(), status: 'suspended' });
     await loadLicenses();
   } catch (e) { alert('Gagal: ' + e.message); }
 };
@@ -748,7 +623,7 @@ window._revoke = async function(code) {
 window._unrevoke = async function(code) {
   if (!confirm('Aktifkan kembali kode ' + code + '?')) return;
   try {
-    await update(ref(db, 'licenses/' + code), { revoked: false, revokedAt: null });
+    await update(ref(db, 'licenses/' + code), { revoked: false, revokedAt: null, status: 'active' });
     await loadLicenses();
   } catch (e) { alert('Gagal: ' + e.message); }
 };
